@@ -17,21 +17,66 @@ static SoundMng*    soundMng;
 static InputMng*    inputMng;
 static SceneMng*    sceneMng;
 
+// ▼*---=[ function ]=---*▼ //
+
+//ゲームモードを開始する(エンドレス・チュートリアル共通).
+static void StartGame(StageType stage, BGType bg, const MY_STRING& bgmName, int bgmVolume) {
+
+	sceneMng->SetScene(_T("Game"));	//ゲームシーンへ.
+	gameData->stage = stage;		//ステージ種別.
+	bgMng->SetBgType(bg);			//背景変更.
+
+	//プレイログに記録.
+	gameMng->WritePlayLog(stage);
+
+#if !defined BGM_NONE
+	//BGMを切り替え.
+	soundMng->StopAll();
+	if (auto i = soundMng->Get(bgmName)) {
+		i->Play(true, bgmVolume);
+	}
+#endif
+}
+
+//操作説明の文言(操作端末ごとに変える).
+static vector<MY_STRING> GetOperateLines() {
+
+#if defined INPUT_CHANGE_ARCADE
+	return { _T("選択: レバー"), _T("決定: 左上ボタン") };
+#else
+	//最後の操作端末を取得.
+	switch (gameMng->GetLastInputDevice())
+	{
+		case InputDevice::PadXbox:
+			return { _T("選択: 左スティック"), _T("決定: Aボタン") };
+
+			//キーボード、または想定外の端末.
+		default:
+			return { _T("選択: ↑/↓/W/S"), _T("決定: SPACE") };
+	}
+#endif
+}
+
 // ▼*---=[ MenuCursor ]=---*▼ //
 
 //set.
-void MenuCursor::SetCursorRotSpeed(double speed) {
+void MenuScene::MenuCursor::SetCursorRotSpeed(double speed) {
 	cursorRotSpeed = speed;
 }
 
+//カーソル移動(上下端でループ).
+void MenuScene::MenuCursor::Move(int dir, int count) {
+	cursorIdx = (cursorIdx + dir + count) % count;
+}
+
 //リセット.
-void MenuCursor::Reset() {
+void MenuScene::MenuCursor::Reset() {
 	cursorIdx = 0;
 	Update(0);
 }
 
 //更新.
-void MenuCursor::Update(double counter) {
+void MenuScene::MenuCursor::Update(double counter) {
 
 	//回転角度を速度に応じて進める.
 	cursorRotAngle += cursorRotSpeed * Config::MenuCursor::CURSOR_ROT_BASE * M_PI;
@@ -57,9 +102,68 @@ void MenuCursor::Update(double counter) {
 
 // ▼*---=[ MenuScene ]=---*▼ //
 
+//選択肢データの作成.
+//項目を増やす時は、ここに1つ足すだけでよい.
+void MenuScene::InitOptions() {
+
+	options = {
+		//[0] エンドレスモード.
+		{
+			.label = _T("ゲーム開始"),
+			.lore = {
+				_T("ゲームオーバーになるまで続くエンドレスモードです。"),
+				_T("ハイスコアを目指しましょう！"),
+				_T(""),
+				_T("[スコア]"),
+				_T("隕石を破壊　　: +500"),
+				_T("アイテムを取る: +100"),
+				_T("タイムボーナス: 1秒ごとに+10")
+			},
+			.movieKey = _T("menu_movie1"),
+			.onSelect = []() {
+				StartGame(StageType::Endless, BGType::Space3D, gameMng->GetGameSceneBgm(), Config::BGM_VOLUME_ENDLESS);
+			}
+		},
+		//[1] チュートリアル.
+		{
+			.label = _T("チュートリアル"),
+			.lore = {
+				_T("基本操作やルールを確認できます。"),
+				_T("初めて遊ぶ方におすすめです。"),
+				_T(""),
+				_T("STEP1: 基本操作"),
+				_T("STEP2: アイテム"),
+				_T("STEP3: 反射"),
+				_T("STEP4: スコア")
+			},
+			.movieKey = _T("menu_movie2"),
+			.onSelect = []() {
+				StartGame(StageType::Tutorial, BGType::Tile, _T("BGM_Tutorial"), Config::BGM_VOLUME_TUTORIAL);
+			}
+		},
+		//[2] タイトルへ戻る.
+		{
+			.label = _T("タイトルに戻る"),
+			.lore = {
+				_T("タイトル画面に戻ります。")
+			},
+			.movieKey = _T("menu_movie3"),
+			.onSelect = []() {
+				sceneMng->SetScene(_T("Title"));
+				App::Reset();
+			}
+		},
+	};
+
+	//サムネ動画を取得.
+	for (auto& i : options) {
+		i.movie = GraphMng::Get(i.movieKey);
+	}
+}
+
 //再生する動画を取得.
 Graph* MenuScene::GetPlayMovie() {
-	return grMenuMovie[mCursor.cursorIdx];
+	return options[mCursor.cursorIdx].movie;
 }
 
 //初期化.
@@ -73,11 +177,13 @@ void MenuScene::Init() {
 	inputMng = ManagerInsts::Get<InputMng>();
 	sceneMng = ManagerInsts::Get<SceneMng>();
 	
-	//動画取得.
-	for (int i = 0; i < Config::MENU_OPTION_COUNT; i++) {
-		grMenuMovie[i] = GraphMng::Get(_T("menu_movie") + NumToString(i+1));
-	}
+	//フォント取得.
+	fontLarge = gameData->fonts.at("jp-size4").GetFont();
+	fontSmall = gameData->fonts.at("jp-size2").GetFont();
 
+	//選択肢データの作成.
+	InitOptions();
+	//リセット.
 	Reset();
 }
 
@@ -116,15 +222,15 @@ void MenuScene::Update() {
 
 	//カーソル移動操作(長押しにも対応)
 	{
-		if (inputMng->IsPushActionTime(_T("MenuUp")) % 20 == 1) {
-			//-1して、Config::MENU_OPTION_COUNTの余りをループ.
-			mCursor.cursorIdx = (mCursor.cursorIdx + Config::MENU_OPTION_COUNT - 1) % Config::MENU_OPTION_COUNT;
-			OnCursorMove();
-		}
-		if (inputMng->IsPushActionTime(_T("MenuDown")) % 20 == 1) {
-			//+1して、Config::MENU_OPTION_COUNTの余りをループ.
-			mCursor.cursorIdx = (mCursor.cursorIdx + 1) % Config::MENU_OPTION_COUNT;
-			OnCursorMove();
+		int dir = 0; //移動方向(-1:上 / +1:下)
+
+		if (inputMng->IsPushActionTime(_T("MenuUp"))   % 20 == 1) { dir -= 1; }
+		if (inputMng->IsPushActionTime(_T("MenuDown")) % 20 == 1) { dir += 1; }
+
+		//移動したら.
+		if (dir != 0) {
+			mCursor.Move(dir, OptionCount()); //カーソル移動.
+			OnCursorMove();					  //カーソル移動時の共通処理.
 		}
 	}
 
@@ -136,59 +242,9 @@ void MenuScene::Update() {
 	//決定操作.
 	if (inputMng->IsPushActionTime(_T("MenuNext")) == 1) {
 
-		switch (mCursor.cursorIdx)
-		{
-			//エンドレスモードへ.
-			case 0:
-			{
-				sceneMng->SetScene(_T("Game"));
-				gameData->stage = StageType::Endless;
-				//背景変更.
-				bgMng->SetBgType(BGType::Space3D);
-
-#if !defined BGM_NONE
-
-				soundMng->StopAll();
-
-				//BGM名を取得.
-				MY_STRING bgmName = gameMng->GetGameSceneBgm();
-				//BGMを再生.
-				if (auto i = soundMng->Get(bgmName)) {
-					i->Play(true, Config::BGM_VOLUME_ENDLESS); //再生.
-				}
-#endif
-			}
-			break;
-
-			//チュートリアルへ.
-			case 1:
-			{
-				sceneMng->SetScene(_T("Game"));
-				gameData->stage = StageType::Tutorial;
-				//背景変更.
-				bgMng->SetBgType(BGType::Tile);
-				//プレイログに記録.
-				gameMng->WritePlayLog(true);
-
-#if !defined BGM_NONE
-				//BGM.
-				soundMng->StopAll();
-				if (auto i = soundMng->Get(_T("BGM_Tutorial"))) {
-					i->Play(true, Config::BGM_VOLUME_TUTORIAL); //再生.
-				}
-#endif
-			}
-			break;
-
-			case 2:
-			{
-				sceneMng->SetScene(_T("Title")); //タイトルへ.
-				App::Reset();
-			}
-			break;
-
-			default: assert(false); break;
-		}
+		//選んだ選択肢の処理(ラムダ式)を実行.
+		const auto& onSelect = options[mCursor.cursorIdx].onSelect;
+		if (onSelect) { onSelect(); }
 
 		//サウンド.
 		if (auto i = soundMng->Get(_T("MenuOK"))) {
@@ -244,11 +300,11 @@ void MenuScene::DrawTopText() {
 			[&]() {
 				Line lines[4] = {
 					//「<」.
-					{ TITLE_POS + DBL_XY(-inner,  h), TITLE_POS + DBL_XY(-tip,  0),   col, TITLE_ARROW_THICK },
-					{ TITLE_POS + DBL_XY(-tip,    0), TITLE_POS + DBL_XY(-inner, -h), col, TITLE_ARROW_THICK },
+					{ TITLE_POS + DBL_XY(-inner, h), TITLE_POS + DBL_XY(-tip,    0), col, TITLE_ARROW_THICK },
+					{ TITLE_POS + DBL_XY(-tip,   0), TITLE_POS + DBL_XY(-inner, -h), col, TITLE_ARROW_THICK },
 					//「>」.
-					{ TITLE_POS + DBL_XY(+inner,  h), TITLE_POS + DBL_XY(+tip,  0),   col, TITLE_ARROW_THICK },
-					{ TITLE_POS + DBL_XY(+tip,    0), TITLE_POS + DBL_XY(+inner, -h), col, TITLE_ARROW_THICK }
+					{ TITLE_POS + DBL_XY(+inner, h), TITLE_POS + DBL_XY(+tip,    0), col, TITLE_ARROW_THICK },
+					{ TITLE_POS + DBL_XY(+tip,   0), TITLE_POS + DBL_XY(+inner, -h), col, TITLE_ARROW_THICK }
 				};
 				//線描画.
 				for (auto& i : lines) {
@@ -260,65 +316,44 @@ void MenuScene::DrawTopText() {
 
 	//テキスト描画.
 	DrawStr str(_T("モード選択"), TITLE_POS.ToInt() + TEXT_OFFSET, Config::MenuColor::ACCENT);
-	str.Draw(Anchor::Mid, gameData->fonts.at("jp-size4").GetFont());
+	str.Draw(Anchor::Mid, fontLarge);
 }
 
 //[描画] 選択肢.
 void MenuScene::DrawOptions() {
 	using namespace Config::MenuLayout;
 
-	const INT_XY offset = { 0, -1 };
-
-	//テキスト & 枠線用.
-	Box     box = { MENU_POS, MENU_SIZE, Config::MenuColor::HIGHLIGHT, 1.0f };
-	DrawStr str = { _T(""), MENU_POS.ToInt() + TEXT_OFFSET, {} };
-	//選択肢テキスト.
-	MY_STRING texts[] = {
-		_T("ゲーム開始"),
-		_T("チュートリアル"),
-		_T("タイトルに戻る")
-	};
-	//テキスト色.
-	unsigned int colors[] = {
-		(mCursor.cursorIdx == 0) ? Config::MenuColor::HIGHLIGHT : Config::MenuColor::TEXT_DIM,
-		(mCursor.cursorIdx == 1) ? Config::MenuColor::HIGHLIGHT : Config::MenuColor::TEXT_DIM,
-		(mCursor.cursorIdx == 2) ? Config::MenuColor::HIGHLIGHT : Config::MenuColor::TEXT_DIM
-	};
-
-	INT_XY savePos; //保存用.
-
 	//全選択肢ループ.
-	for (int i = 0; i < 3; i++) {
+	for (int i = 0; i < OptionCount(); i++) {
 
-		str.text  = texts[i];
-		str.color = colors[i];
-		savePos   = str.pos;  //前の座標を保存.
+		const bool isSelect = (i == mCursor.cursorIdx); //選択中か.
+		const int  offsetY  = MENU_SPACE * i;           //上からの配置位置.
+
 		//枠.
+		Box box = { MENU_POS + DBL_XY(0, offsetY), MENU_SIZE, Config::MenuColor::HIGHLIGHT, 1.0f };
 		box.Draw(Anchor::Mid, false);
 
-		int alpha = 255; //透明度.
+		//テキストの位置.
+		INT_XY pos   = MENU_POS.ToInt() + TEXT_OFFSET + INT_XY(0, offsetY);
+		int    alpha = 255; //透明度.
 
 		//ブレる処理.
-		if (isBlink && mCursor.cursorIdx == i) {
+		if (isBlink && isSelect) {
 			//位置をずらす.
 			const int add = Calc::RandNum(-BLINK_SHAKE, BLINK_SHAKE);
-			str.pos += add;
+			pos += add;
 			//少し薄くする.
 			alpha = BLINK_ALPHA;
 		}
-		//テキスト.
+
+		//テキスト(選択中だけ色を変える)
+		DrawStr str(options[i].label, pos, isSelect ? Config::MenuColor::HIGHLIGHT : Config::MenuColor::TEXT_DIM);
 		DrawMode::Exe(
 			DrawModeID::None, DrawBlendModeID::Alpha, alpha,
 			[&]() {
-				str.Draw(Anchor::Mid, gameData->fonts.at("jp-size4").GetFont());
+				str.Draw(Anchor::Mid, fontLarge);
 			}
 		);
-
-		//リセット.
-		str.pos = savePos;
-		//スペースを空ける.
-		box.pos.y += MENU_SPACE;
-		str.pos.y += MENU_SPACE;
 	}
 }
 
@@ -403,113 +438,32 @@ void MenuScene::DrawGuideLines() {
 
 //[描画] 操作説明パネル.
 void MenuScene::DrawPanelDescOperate() {
-
-	//枠線.
-	Box box = { mRect.infoPos.ToDbl(), mRect.infoSize.ToDbl(), Config::MenuColor::ACCENT, 1.0f};
-	box.Draw(Anchor::LU, false);
-
-	//見出し.
-	DrawStr str2(_T("操作"), mRect.infoPos + Config::MenuLayout::HEADING_OFFSET, Config::MenuColor::ACCENT);
-	str2.Draw(Anchor::LD, gameData->fonts.at("jp-size2").GetFont());
-
-	//テキスト.
-	MY_STRING texts[2] = { _T("null"), _T("null") };
-
-	//[操作表示] 操作によって表示するテキストを変える.
-#if defined INPUT_CHANGE_ARCADE
-	texts[0] = _T("選択: レバー");
-	texts[1] = _T("決定: 左上ボタン");
-#else
-	//最後の操作端末を取得.
-	switch (gameMng->GetLastInputDevice())
-	{
-		case InputDevice::Key:
-			texts[0] = _T("選択: ↑/↓/W/S");
-			texts[1] = _T("決定: SPACE");
-			break;
-
-		case InputDevice::PadXbox:
-			texts[0] = _T("選択: 左スティック");
-			texts[1] = _T("決定: Aボタン");
-			break;
-
-		//キーボードとコントローラー以外の操作になるのはおかしい.
-		default: assert(false); break;
-	}
-#endif
-
-	DrawStr str = { _T(""), mRect.infoPos + Config::MenuLayout::LORE_INNER, Config::MenuColor::TEXT_DIM };
-
-	//1行ずつ表示.
-	for (auto& i : texts) {
-		str.text = i;
-		str.Draw(Anchor::LU, gameData->fonts.at("jp-size2").GetFont());
-		str.pos.y += Config::MenuLayout::LORE_LINE_SPACE; //次の行へ.
-	}
+	DrawPanel(_T("操作"), mRect.infoPos, mRect.infoSize, GetOperateLines());
 }
 
 //[描画] モード説明パネル.
 void MenuScene::DrawPanelDescMode() {
+	DrawPanel(_T("モード説明"), mRect.descPos, mRect.descSize, options[mCursor.cursorIdx].lore);
+}
+
+//[描画] 見出し付きパネル(枠 + 見出し + 本文)
+void MenuScene::DrawPanel(MY_STRING title, INT_XY pos, INT_XY size, const vector<MY_STRING>& lines) {
+	using namespace Config::MenuLayout;
 
 	//枠線.
-	Box box = { mRect.descPos.ToDbl(), mRect.descSize.ToDbl(), Config::MenuColor::ACCENT, 1.0f};
+	Box box = { pos.ToDbl(), size.ToDbl(), Config::MenuColor::ACCENT, 1.0f };
 	box.Draw(Anchor::LU, false);
 
 	//見出し.
-	DrawStr str2(_T("モード説明"), mRect.descPos + Config::MenuLayout::HEADING_OFFSET, Config::MenuColor::ACCENT);
-	str2.Draw(Anchor::LD, gameData->fonts.at("jp-size2").GetFont());
+	DrawStr head(title, pos + HEADING_OFFSET, Config::MenuColor::ACCENT);
+	head.Draw(Anchor::LD, fontSmall);
 
-	//テキスト.
-	DrawStr str(_T(""), mRect.descPos + Config::MenuLayout::LORE_INNER, Config::MenuColor::TEXT_DIM);
-
-	switch (mCursor.cursorIdx)
-	{
-		case 0:
-		{
-			MY_STRING texts[] = {
-				_T("ゲームオーバーになるまで続くエンドレスモードです。"),
-				_T("ハイスコアを目指しましょう！"),
-				_T(""),
-				_T("[スコア]"),
-				_T("隕石を破壊　　: +500"),
-				_T("アイテムを取る: +100"),
-				_T("タイムボーナス: 1秒ごとに+10")
-			};
-			//1行ずつ表示.
-			for (auto& i : texts) {
-				str.text = i;
-				str.Draw(Anchor::LU, gameData->fonts.at("jp-size2").GetFont());
-				str.pos.y += Config::MenuLayout::LORE_LINE_SPACE; //次の行へ.
-			}
-		}
-		break;
-
-		case 1:
-		{
-			MY_STRING texts[] = {
-				_T("基本操作やルールを確認できます。"),
-				_T("初めて遊ぶ方におすすめです。"),
-				_T(""),
-				_T("STEP1: 基本操作"),
-				_T("STEP2: アイテム"),
-				_T("STEP3: 反射"),
-				_T("STEP4: スコア")
-			};
-			//1行ずつ表示.
-			for (auto& i : texts) {
-				str.text = i;
-				str.Draw(Anchor::LU, gameData->fonts.at("jp-size2").GetFont());
-				str.pos.y += Config::MenuLayout::LORE_LINE_SPACE; //次の行へ.
-			}
-		}
-		break;
-
-		case 2:
-		{
-			str.text = _T("タイトル画面に戻ります。");
-			str.Draw(Anchor::LU, gameData->fonts.at("jp-size2").GetFont());
-		}
-		break;
+	//本文(1行ずつ表示)
+	DrawStr str(_T(""), pos + LORE_INNER, Config::MenuColor::TEXT_DIM);
+	for (const auto& line : lines) {
+		str.text = line;
+		str.Draw(Anchor::LU, fontSmall);
+		str.pos.y += LORE_LINE_SPACE; //次の行へ.
 	}
 }
 
@@ -526,14 +480,14 @@ void MenuScene::CalcMenuRect() {
 	//[説明文パネル] サムネの幅に合わせる.
 	const int descWid = _int_r(mRect.imgSize.x);
 	mRect.descSize = INT_XY(descWid, PANEL_HEIGHT);
-	mRect.descPos = INT_XY(_int_r(IMG_POS.x - descWid / 2), Config::WINDOW_HEI - PANEL_MARGIN_BOTTOM - PANEL_HEIGHT);
+	mRect.descPos  = INT_XY(_int_r(IMG_POS.x - descWid / 2), Config::WINDOW_HEI - PANEL_MARGIN_BOTTOM - PANEL_HEIGHT);
 
 	//[操作パネル] 説明文パネルと同じ高さ・同じ縦位置.
 	mRect.infoSize = INT_XY(INFO_WIDTH, PANEL_HEIGHT);
-	mRect.infoPos = INT_XY(_int_r(MENU_POS.x - _dbl(INFO_WIDTH) / 2), mRect.descPos.y);
+	mRect.infoPos  = INT_XY(_int_r(MENU_POS.x - _dbl(INFO_WIDTH) / 2), mRect.descPos.y);
 }
 
-//カーソル移動時の処理.
+//カーソル移動時の共通処理.
 void MenuScene::OnCursorMove() {
 
 	isBlink = true;  //点滅させる.
@@ -545,8 +499,11 @@ void MenuScene::OnCursorMove() {
 	CalcMenuRect();
 	//全動画停止.
 	StopAllMovie();
+
 	//動画再生.
-	GetPlayMovie()->PlayMovie(PlayTypeID::Loop, true);
+	if (auto i = GetPlayMovie()) {
+		i->PlayMovie(PlayTypeID::Loop, true);
+	}
 
 	//サウンド.
 	if (auto i = soundMng->Get(_T("MenuCursor"))) {
@@ -556,10 +513,10 @@ void MenuScene::OnCursorMove() {
 
 //全ての動画を停止.
 void MenuScene::StopAllMovie() {
-	//登録された動画をループ.
-	for (auto& i : grMenuMovie) {
-		if (i) {
-			i->StopMovie();
+	//選択肢に登録された動画をループ.
+	for (auto& i : options) {
+		if (i.movie) {
+			i.movie->StopMovie();
 		}
 	}
 }

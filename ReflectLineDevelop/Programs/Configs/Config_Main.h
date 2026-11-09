@@ -80,9 +80,6 @@ namespace Config {
     inline constexpr int SCORE_BREAK_METEOR = 500; //隕石を壊した時のスコア.
     inline constexpr int SCORE_ANIM_TIME    = 50;  //スコアのアニメーション時間.
 
-    //[メニュー]
-    inline constexpr int MENU_OPTION_COUNT = 3; //選択肢の数.
-
     //[プレイヤー]
     inline constexpr int   PLAYER_SIZE             = 18;  //プレイヤーサイズ(半径).
     inline constexpr int   PLAYER_REF_ADD_SIZE     = 12;  //反射モード時に拡大する当たり判定.
