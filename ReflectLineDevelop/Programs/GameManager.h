@@ -3,11 +3,11 @@
    ゲーム全体管理.
 */
 #pragma once
+#include "GameData.h"
 #include "Scenes/Scene_Title.h"
 #include "Scenes/Scene_Menu.h"
 #include "Scenes/Scene_Game.h"
 #include "Scenes/Scene_End.h"
-#include "Obstacles/Obst_NormalLaser.h"
 #include "Obstacles/Obst_NormalLaser.h"
 #include "Obstacles/Obst_StraightLaser.h"
 
@@ -64,7 +64,7 @@ public:
 	void DrawOnlyObjects();
 	void RestartObjects();
 
-	void WritePlayLog(bool isTutorial);
+	void WritePlayLog(StageType stage);
 
 	//使用禁止.
 	GameManager(const GameManager&) = delete;

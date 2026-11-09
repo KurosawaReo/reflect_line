@@ -340,7 +340,7 @@ void GameManager::GameOver() {
 				}
 
 				//[playlog.data]
-				WritePlayLog(false);
+				WritePlayLog(StageType::Endless);
 
 #if !defined BGM_NONE
 				//元のBGMをフェードアウト.
@@ -458,30 +458,37 @@ void GameManager::RestartObjects() {
 }
 
 //プレイログを書き込む.
-void GameManager::WritePlayLog(bool isTutorial) {
+void GameManager::WritePlayLog(StageType stage) {
 
 	DATEDATA date;
 	GetDateTime(&date); //現在時刻取得.
 
 	MY_STRING dateStr;
 	
-	if (isTutorial) {
-		dateStr = Format::StrFormat(
-			//フォーマット.
-			_T("[%d/%0.2d/%0.2d %0.2d:%0.2d.%0.2d] DeviceName:%s / Mode:Tutorial\n"),
-			//変数挿入.
-			date.Year, date.Mon, date.Day, date.Hour, date.Min, date.Sec,
-			Device::GetComputerNameStr().c_str()
-		);
-	}
-	else {
-		dateStr = Format::StrFormat(
-			//フォーマット.
-			_T("[%d/%0.2d/%0.2d %0.2d:%0.2d.%0.2d] DeviceName:%s / Mode:Endless (Level:%d, Score:%0.5d, Time:%.1f)\n"),
-			//変数挿入.
-			date.Year, date.Mon, date.Day, date.Hour, date.Min, date.Sec,
-			Device::GetComputerNameStr().c_str(), gameData->level, gameData->GetScore(), gameScene.GetGameTime()
-		);
+	//ステージ別.
+	switch (stage) 
+	{
+		case StageType::Tutorial:
+			dateStr = Format::StrFormat(
+				//フォーマット.
+				_T("[%d/%0.2d/%0.2d %0.2d:%0.2d.%0.2d] DeviceName:%s / Mode:Tutorial\n"),
+				//変数挿入.
+				date.Year, date.Mon, date.Day, date.Hour, date.Min, date.Sec,
+				Device::GetComputerNameStr().c_str()
+			);
+			break;
+
+		case StageType::Endless:
+			dateStr = Format::StrFormat(
+				//フォーマット.
+				_T("[%d/%0.2d/%0.2d %0.2d:%0.2d.%0.2d] DeviceName:%s / Mode:Endless (Level:%d, Score:%0.5d, Time:%.1f)\n"),
+				//変数挿入.
+				date.Year, date.Mon, date.Day, date.Hour, date.Min, date.Sec,
+				Device::GetComputerNameStr().c_str(), gameData->level, gameData->GetScore(), gameScene.GetGameTime()
+			);
+			break;
+
+		default: assert(false); break;
 	}
 
 	//ファイルを開く.
