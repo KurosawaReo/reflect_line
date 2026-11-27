@@ -460,6 +460,7 @@ void GameManager::RestartObjects() {
 //プレイログを書き込む.
 void GameManager::WritePlayLog(StageType stage) {
 
+#if defined WRITE_PLAY_LOG
 	DATEDATA date;
 	GetDateTime(&date); //現在時刻取得.
 
@@ -497,4 +498,5 @@ void GameManager::WritePlayLog(StageType stage) {
 		//ファイルへ追記.
 		file.WriteString(dateStr);
 	}
+#endif
 }

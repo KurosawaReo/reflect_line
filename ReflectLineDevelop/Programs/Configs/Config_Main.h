@@ -20,6 +20,7 @@
 /* ゲーム設定 */
 //#define INPUT_CHANGE_ARCADE       //定義するとアーケード操作にする, しないとコントローラー操作に.
 //#define BGM_NONE                  //定義するとBGMをoffに.
+//#define WRITE_PLAY_LOG            //定義するとplaylog.dataにデータを記述する.
 
 /* 撮影用 */
 //#define INVALID_ITEM              //定義すると「アイテム」を無効にする.
@@ -34,7 +35,7 @@
 //[設定]
 namespace Config {
 
-    inline constexpr auto GAME_VERSION = _T("ver.2026/10/26"); //「REFLECT LINE」のバージョン.
+    inline constexpr auto GAME_VERSION = _T("ver.2026/11/27"); //「REFLECT LINE」のバージョン.
 
     //[ファイル]
     inline constexpr auto FILE_DATA_SCORE   = _T("Datas/highscore.data"); //ハイスコア記録.
