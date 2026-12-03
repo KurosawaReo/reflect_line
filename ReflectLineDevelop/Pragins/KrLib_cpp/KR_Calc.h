@@ -1,6 +1,6 @@
 /*
    - KR_Calc.h - (C++)
-   ver.2026/11/04
+   ver.2026/12/02
 
    C++だけでできる計算機能。
 */
@@ -36,16 +36,12 @@ namespace KR
 		//範囲限界.
 		void		FixPosInArea(DBL_XY* pos, INT_XY size, DBL_RECT rect);
 		bool		IsOutInArea	(DBL_XY  pos, INT_XY size, DBL_RECT rect, bool isCompOut, Surface* surface = nullptr);
-		double		FixAngle360	(double ang);
 
 		//角度, ベクトル.
 		double		Dist		(INT_XY pos1, INT_XY pos2);
 		double		Dist		(DBL_XY pos1, DBL_XY pos2);
 		DBL_XY		MidPos		(DBL_XY pos1, DBL_XY pos2);
-		DBL_XY		ArcPos		(DBL_XY pos, double ang, double len);
-		double		FacingAng	(DBL_XY from, DBL_XY to);
-		DBL_XY      AngToVector	(double ang);
-		double      AngleDiff   (double now, double target);
+		DBL_XY		ArcPos		(DBL_XY pos, ANGLE ang, double len);
 		double      DotProduct	(DBL_XY vec1, DBL_XY vec2);
 		double      CrossProduct(DBL_XY vec1, DBL_XY vec2);
 

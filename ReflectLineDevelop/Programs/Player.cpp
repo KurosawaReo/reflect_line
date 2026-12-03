@@ -212,10 +212,10 @@ void Player::UpdateAfter()
 			fabs(hit.pos.y - after[1].pos.y) >= 1.0
 		){
 			//1フレーム目の情報登録.
-			after[0].pos = hit.pos;                                     //プレイヤー座標.
-			after[0].ang = Calc::FacingAng(after[0].pos, after[1].pos); //移動方向.
-			after[0].isDash = isDashing;                                //ダッシュ中ならダッシュエフェクトに.
-			after[0].isActive = true;                                   //残像を出す.
+			after[0].pos = hit.pos;								  //プレイヤー座標.
+			after[0].ang = (after[1].pos - after[0].pos).Angle(); //後ろ向き.
+			after[0].isDash = isDashing;						  //ダッシュ中ならダッシュエフェクトに.
+			after[0].isActive = true;							  //残像を出す.
 		}
 	}
 }
@@ -278,9 +278,9 @@ void Player::DrawAfterNor(int idx) {
 void Player::DrawAfterDash(int idx, double anim1, double anim2) {
 
 	//三角形データ.
-	DBL_XY   pos1 = after[idx].pos + Calc::AngToVector(after[idx].ang     ) * (30 * (1 - anim1));
-	DBL_XY   pos2 = after[idx].pos + Calc::AngToVector(after[idx].ang + 90) * (20 * (1 - anim1));
-	DBL_XY   pos3 = after[idx].pos + Calc::AngToVector(after[idx].ang - 90) * (20 * (1 - anim1));
+	DBL_XY   pos1 = after[idx].pos + ANGLE(after[idx].ang     ).Vector() * (30 * (1 - anim1));
+	DBL_XY   pos2 = after[idx].pos + ANGLE(after[idx].ang + 90).Vector() * (20 * (1 - anim1));
+	DBL_XY   pos3 = after[idx].pos + ANGLE(after[idx].ang - 90).Vector() * (20 * (1 - anim1));
 	GradLine line;
 	
 	//モード別.
@@ -409,10 +409,10 @@ void Player::UpdateMove()
 	DBL_XY targetVel{};
 	//入力操作.
 	DBL_XY input = inputMng->GetKey4Dir() + inputMng->GetPadStick();
-	//入力があれば更新.
-	if (input.x != 0 || input.y != 0) {
-		lastInputVec = input;
-	}
+	//入力の長さは1.0まで.
+	if (input.Dist() > 1.0) { input = input.Normalize(); }
+	//入力があれば更新(ダッシュ用は長さ1に揃える)
+	if (input.x != 0 || input.y != 0) { lastInputVec = input.Normalize(); }
 
 	//ダッシュ中なら.
 	if (isDashing) {
@@ -492,19 +492,19 @@ void Player::SpawnEffectSpark()
 	//何個出すか.
 	const int sparkNum = 4;
 	
-	const double baseAng = Calc::FacingAng({0, 0}, lastInputVec);
+	const double baseAng = lastInputVec.Angle();
 
 	//全スパークループ.
 	for (int i = 0; i < sparkNum; i++)
 	{
-		const double ang   = baseAng + Calc::RandNum(-30, 30);	//角度抽選.
-		const double speed = Calc::RandNum(4.0, 15.0);			//速度抽選.
+		const ANGLE  ang   = ANGLE(baseAng + Calc::RandNum(-30, 30));	//角度抽選.
+		const double speed = Calc::RandNum(4.0, 15.0);					//速度抽選.
 
 		//エフェクト.
 		effectMng->SpawnEffect({
 			.type	= EffectType::PlayerDashReflect,
 			.pos	= hit.pos,
-			.vec	= Calc::AngToVector(ang),
+			.vec	= ang.Vector(),
 			.speed	= _flt(speed),
 			.ang	= _flt(ang)
 		});

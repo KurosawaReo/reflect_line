@@ -39,9 +39,9 @@ namespace KR
 		bool HitPie(const Pie& pie, DBL_XY pos) {
 
 			//扇形の中心からの距離.
-			const double distLen = Dist(pie.pos, pos);
+			const double distLen = (pos - pie.pos).Dist();
 			//扇形の中心からの角度.
-			const double ang = FacingAng(pie.pos, pos);
+			const double ang     = (pos - pie.pos).Angle();
 			//扇形の中心角.
 			const double centerAng = pie.stAng + pie.arcAng / 2;
 			//角度差(1.0～-1.0の範囲, 距離差が少ないほど1.0に近づく)
@@ -108,7 +108,7 @@ namespace KR
 		bool HitLineCir(const Line& line, const Circle& cir, DBL_XY* nearestPos) {
 
 			//線の長さが0なら計算しない.
-			if (Calc::Dist(line.stPos, line.edPos) == 0) { 
+			if ((line.stPos - line.edPos).Dist() == 0) {
 				return false;
 			}
 
@@ -129,26 +129,30 @@ namespace KR
 
 			//最近傍点の計算.
 			if (nearestPos) {
-				//線の始点から最近傍点までの距離を求める.
-				const double distNear = Calc::DotProduct(v3, v1.Normalize());
-				//最近傍点の座標を求める.
+				//線の始点～最近傍点 の距離を求める.
+				double distNear = Calc::DotProduct(v3, v1.Normalize());
+				//線の範囲外にはしない.
+				NumLimRange(&distNear, 0.0, v1.Dist());
+				//最近傍点の座標を返す.
 				*nearestPos = line.stPos + v1.Normalize() * distNear;
 			}
 
 			//当たり判定.
-			if (dist <= cir.r          && //条件1: 線と円の距離が円の半径以下.
-				ang1 >= 0 && ang2 >= 0    //条件2: 線と円の角度差が2つとも鋭角.
-			){
+			if (
+				(dist <= cir.r && ang1 >= 0 && ang2 >= 0) || //線と円の距離が円の半径以下 & 線と円の角度差が2つとも鋭角.
+				v3.Dist() <= cir.r ||						 //端点が円の中にある.
+				v4.Dist() <= cir.r							 //端点が円の中にある.
+			) {
 				return true; //当たった.
 			}
 			return false; //当たってない.
 		}
 		
-		double Cross(DBL_XY a, DBL_XY b, DBL_XY p)
+		static double Cross(DBL_XY a, DBL_XY b, DBL_XY p)
 		{
 			return (b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x);
 		}
-		bool OnSegment(DBL_XY a, DBL_XY b, DBL_XY p)
+		static bool OnSegment(DBL_XY a, DBL_XY b, DBL_XY p)
 		{
 			return
 				min(a.x, b.x) <= p.x && p.x <= max(a.x, b.x) &&
@@ -223,6 +227,7 @@ namespace KR
 		//Knots生成.
 		vector<double> CreateOpenUniformKnots(int controlCount, int degree)
 		{
+			//TODO: 整理する.
 			const int knotCount = controlCount + degree + 1;
 			vector<double> knots(knotCount);
 

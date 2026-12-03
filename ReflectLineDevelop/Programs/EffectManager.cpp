@@ -63,9 +63,6 @@ void EffectManager::Update() {
 				i->counter += gameData->speedRate;
 				//消滅する時間.
 				i->eraseCount = Config::PLAYER_DASH_SPARK_ANIM_TIME;
-
-				//カウンター計算.
-				i->counter += gameData->speedRate;
 				//回転.
 				i->ang += 10 * gameData->speedRate;
 				//減速.

@@ -70,13 +70,6 @@ namespace KR
 			return false;
 		}
 
-		//角度を0～360度に正規化.
-		double FixAngle360(double ang) {
-			//① -360～360 にする.
-			//②    0～720 にして360で余り算.
-			return fmod(fmod(ang, 360.0) + 360, 360.0);
-		}
-
 		//距離を求める.
 		//[座標1,座標2 → 長さ]
 		double Dist(INT_XY pos1, INT_XY pos2) {
@@ -94,26 +87,8 @@ namespace KR
 
 		//角度と長さから円周上の座標を求める.
 		//[座標1,角度,長さ → 座標2]
-		DBL_XY ArcPos(DBL_XY pos, double ang, double len) {
-			return pos + AngToVector(ang) * len; //終点座標を返す.
-		}
-		
-		//始点座標から対象座標への方向を求める.
-		//[座標1,座標2 → 角度]
-		//[返り値:-180.0～180.0]
-		double FacingAng(DBL_XY from, DBL_XY to) {
-			return (to - from).Angle();
-		}
-		
-		//角度からベクトルを求める.
-		DBL_XY AngToVector(double ang) {
-			return { cos(_rad(ang)), sin(_rad(ang)) }; //vector(-1.0～+1.0)を返す.
-		}
-		
-		//角度の差を求める.
-		//[返り値:-180.0～180.0]
-		double AngleDiff(double now, double target) {
-			return FixAngle360(target - now + 180) - 180.0;
+		DBL_XY ArcPos(DBL_XY pos, ANGLE ang, double len) {
+			return pos + ang.Vector() * len; //終点座標を返す.
 		}
 
 		//内積.

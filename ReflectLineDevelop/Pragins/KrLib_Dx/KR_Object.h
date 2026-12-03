@@ -1,6 +1,6 @@
 /*
    - KR_Object.h - (DxLib)
-   ver.2026/10/15
+   ver.2026/12/02
 
    オブジェクト機能。
    描画や当たり判定などの機能をオブジェクト指向で使える。
@@ -60,8 +60,8 @@ namespace KR
 		void         FixPosInArea   (DBL_RECT rect);
 		bool         IsOutInArea    (DBL_RECT rect, bool isCompOut, Surface* surface = nullptr);
 		double       Dist			(DBL_XY pos);
-		DBL_XY       ArcPos		    (double ang, double len);
-		double       FacingAng		(DBL_XY targetPos);
+		DBL_XY       ArcPos		    (ANGLE ang, double len);
+		ANGLE        FacingAng		(DBL_XY targetPos);
 		//Inputの機能.
 		void         MoveKey4Dir    (float speed, bool isWASD = true, bool isArrow = true, bool isUpDown = true, bool isLeftRight = true);
 		void         MovePad4Dir    (float speed);
@@ -72,7 +72,7 @@ namespace KR
 		void         DrawGraph      (                                                          Anchor anc = Anchor::Mid, bool useFloat = false, bool isCameraDisp = true);
 		void         DrawRectGraph  (DBL_RECT rect,                                            Anchor anc = Anchor::Mid, bool useFloat = false, bool isCameraDisp = true);
 		void         DrawExtendGraph(DBL_XY sizeRate,                                          Anchor anc = Anchor::Mid, bool useFloat = false, bool isCameraDisp = true);
-		void         DrawRotaGraph  (double ang, double sizeRate = 1.0, INT_XY pivot = {0, 0},                           bool useFloat = false, bool isCameraDisp = true);
+		void         DrawRotaGraph  (ANGLE ang, double sizeRate = 1.0, INT_XY pivot = {0, 0},                            bool useFloat = false, bool isCameraDisp = true);
 	};
 
 	//オブジェクト(円) [継承想定]
@@ -96,7 +96,7 @@ namespace KR
 		void   SetPos(DBL_XY _pos)       override { cir.pos = _pos; }
 		void   AddPos(DBL_XY _pos)       override { cir.pos += _pos; }
 		DBL_XY GetPos()            const override { return cir.pos; }
-		DBL_XY GetSize()           const override { return { cir.r, cir.r }; }
+		DBL_XY GetSize()           const override { return { cir.r*2, cir.r*2 }; }
 		//当たり判定.
 		bool   HitCheckCir (const Circle& cir)  const;
 		bool   HitCheckBox (const Box&    box)  const;

@@ -1,6 +1,6 @@
 /*
    - KR_Global.h - (DxLib)
-   ver.2026/11/02
+   ver.2026/12/03
 
    KrLib全体で使う汎用プログラム。
 */
@@ -145,14 +145,14 @@ namespace KR
 	{
 		DBL_XY   pos;    //中心座標.
 		double   r;      //半径.
-		double   stAng;  //開始角度.
-		double   arcAng; //弧の角度.
+		ANGLE    stAng;  //開始角度.
+		ANGLE    arcAng; //弧の角度.
 		MY_COLOR color;  //色.
 		float    thick;  //線の太さ.
 
 		//コンストラクタ.
 		Pie();
-		Pie(DBL_XY _pos, double _r, double _stAng, double _arcAng, MY_COLOR _color, float _thick);
+		Pie(DBL_XY _pos, double _r, ANGLE _stAng, ANGLE _arcAng, MY_COLOR _color, float _thick);
 		//描画.
 		void Draw(bool isAnti = false, bool isCameraDisp = true) const;
 	};

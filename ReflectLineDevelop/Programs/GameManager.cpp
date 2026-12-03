@@ -498,5 +498,7 @@ void GameManager::WritePlayLog(StageType stage) {
 		//ファイルへ追記.
 		file.WriteString(dateStr);
 	}
+#else
+	stage; //警告対策.
 #endif
 }

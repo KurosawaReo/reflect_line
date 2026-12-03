@@ -14,9 +14,9 @@
 //KrLib名前空間.
 namespace KR
 {
-// ▼*--=<[ DragPoint ]>=--*▼ //
+	// ▼*--=<[ DragPoint ]>=--*▼ //
 	
-	void ContrBase::DragPoint::Update() {
+	void DragPoint::Update() {
 		//ドラッグされてる時.
 		if (isDrag) {
 			//マウスカーソルに移動.
@@ -35,11 +35,11 @@ namespace KR
 	}
 
 	//描画(円だけ)
-	void ContrBase::DragPoint::DrawNormal() {
+	void DragPoint::DrawNormal() {
 		DrawShape();
 	}
 	//描画(数字つき)
-	void ContrBase::DragPoint::DrawWithNum(int num) {
+	void DragPoint::DrawWithNum(int num) {
 		//円.
 		DrawShape();
 		//数字.
@@ -157,9 +157,9 @@ namespace KR
 					i.Draw(isAnti, isCameraDisp);
 				}
 			}
-			//制御点.
+			//制御点の円.
 			for (auto& i : points) {
-				i.DrawNormal();
+				i.Draw();
 			}
 		}
 	}
@@ -216,7 +216,7 @@ namespace KR
 		//制御点.
 		if (isDispPoints) {
 			for (auto& i : points) {
-				i.DrawNormal();
+				i.Draw();
 			}
 		}
 	}
