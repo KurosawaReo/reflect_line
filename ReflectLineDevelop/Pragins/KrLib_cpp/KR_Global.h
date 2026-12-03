@@ -1,6 +1,6 @@
 /*
    - KR_Global.h - (C++)
-   ver.2026/07/20
+   ver.2026/12/03
 
    KrLib全体で使う汎用プログラム。
 */
@@ -51,8 +51,8 @@ using std::function;
 #define _dbl(n)   static_cast<double>(n)             //double型変換マクロ.
 #define _byte(n)  static_cast<BYTE>  (n)             //BYTE型変換マクロ.
 //角度変換マクロ.
-#define _rad(n) (n)*(M_PI/180)
-#define _deg(n) (n)*(180/M_PI)
+#define _rad(n) ((n)*(M_PI/180))
+#define _deg(n) ((n)*(180/M_PI))
 //便利マクロ.
 #define _if_check(n)				assert(n); if(n)					//if文の前に同条件のassertを挟む.
 #define _return(num, condi)			if (condi) { return (num); }		//条件に合うならreturnする(cond = 条件)
@@ -92,7 +92,10 @@ namespace KR
 	template<class Key, class Value>
 	using umap = unordered_map<Key, Value>;
 
-	//xとyの凝縮型.
+	//プロトタイプ宣言.
+	struct ANGLE;
+
+	//xy座標, 二次元ベクトル.
 	template<typename T> _requires_num_only(T)
 	struct XY
 	{
@@ -111,11 +114,13 @@ namespace KR
 			return {_dbl(x), _dbl(y)};
 		}
 
-		//距離を求める.
+		//ベクトルを角度に変換.
+		ANGLE Angle() const;
+		//距離を計算.
 		double Dist() const {
 			return sqrt(x * x + y * y);
 		}
-		//方向ベクトル(長さは1.0の力の向き)を求める.
+		//単位ベクトル(長さ1.0の力の向き)を計算.
 		XY<double> Normalize() const {
 			
 			const double len = Dist(); //距離を取得.
@@ -126,11 +131,7 @@ namespace KR
 			}
 			return { x/len, y/len };
 		}
-		//ベクトルの角度を求める.
-		double Angle() const {
-			return _deg(atan2(y, x));
-		}
-
+		
 		//演算子[+,-,*,/,%] [XY<T>・XY<T>]
 		XY<T> operator+(const XY<T>& other) const {  //+の右側が引数に入り、返り値が左側に入る.
 			return { x + other.x, y + other.y };     //xとyを加算して返す.
@@ -213,7 +214,7 @@ namespace KR
 			XY<T> ret{};
 
 			//0割対策.
-			if (num == 0) { return ret; }
+			if (static_cast<T>(num) == 0) { return ret; } 
 
 			ret.x = x / static_cast<T>(num);
 			ret.y = y / static_cast<T>(num);
@@ -225,7 +226,7 @@ namespace KR
 			XY<T> ret{};
 
 			//0割対策.
-			if (num == 0) { return ret; }
+			if (static_cast<T>(num) == 0) { return ret; }
 
 			ret.x = Mod(x, num);
 			ret.y = Mod(y, num);
@@ -310,6 +311,32 @@ namespace KR
 	};
 	using INT_RECT = RECT<int>;    //int型.
 	using DBL_RECT = RECT<double>; //double型.
+
+	//角度型(単位は度)
+	struct ANGLE 
+	{
+	private:
+		double deg;
+
+	public:
+		//コンストラクタ.
+		ANGLE()            : deg(0.0)  {}
+		ANGLE(double _deg) : deg(_deg) {}
+
+		//角度計算.
+		DBL_XY Vector() const;
+		ANGLE  Fix360() const;
+		double Diff(ANGLE target) const;
+		
+		//演算子.
+		operator double() const { return deg; }
+	};
+
+	//ベクトルを角度に変換.
+	template<typename T> _requires_num_only(T)
+	inline ANGLE XY<T>::Angle() const {
+		return ANGLE(_deg(atan2(y, x)));
+	}
 
 	//エラー文(throw用)
 	class ErrorMsg final

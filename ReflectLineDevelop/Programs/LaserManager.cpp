@@ -139,7 +139,7 @@ void LaserManager::UpdateLaser() {
 				//レーザーの当たり判定.
 				HitLaser(i);
 
-				//速度(時間経過で速くなる)
+				//速度設定(時間経過で速くなる)
 				const double speed = i->counter * Config::LASER_NOR_SPEED;
 				//レーザー移動.
 				MoveLaser(i, speed);
@@ -151,7 +151,7 @@ void LaserManager::UpdateLaser() {
 				//レーザーの当たり判定.
 				HitLaser(i);
 
-				//速度(直線レーザーなので一定速度)
+				//速度設定(直線レーザーなので一定速度)
 				const double speed = Config::LASER_STR_SPEED;
 				//レーザー移動.
 				MoveLaser(i, speed);
@@ -213,9 +213,8 @@ void LaserManager::UpdateLaser() {
 						meteor->Destroy(); //隕石を破壊.
 					}
 
-					const double ang = _deg(atan2(i->vec.y, i->vec.x)); //破片の飛ぶ方向.
-					meteorMng->BreakMeteor(i->nowPos, ang, true);		//破壊演出.
-					gameData->AddScore(Config::SCORE_BREAK_METEOR);		//スコア加算.
+					meteorMng->BreakMeteor(i->nowPos, true);		//破壊演出.
+					gameData->AddScore(Config::SCORE_BREAK_METEOR);	//スコア加算.
 
 					//どっちのタイプかで切り替え.
 					if (i->type == LaserType::Reflect) {
@@ -234,8 +233,16 @@ void LaserManager::UpdateLaser() {
 					//レーザーの追尾処理.
 					LaserRefTracking(i);
 
-					//速度(時間経過で速くなる)
-					const double speed = i->counter * Config::LASER_REF_SPEED * gameData->speedRate;
+					//速度設定.
+					double speed = i->counter;
+					//スロー中なら.
+					if (gameData->slowBufCntr > 0) {
+						speed *= Config::LASER_REF_SLOW_SPEED; //遅め.
+					}
+					//スローじゃないなら.
+					else {
+						speed *= Config::LASER_REF_SPEED;
+					}
 					//レーザー移動.
 					MoveLaser(i, speed);
 				}

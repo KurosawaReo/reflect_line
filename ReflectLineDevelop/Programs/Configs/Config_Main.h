@@ -112,13 +112,14 @@ namespace Config {
     inline constexpr int ITEM_RESPAWN_TIME = 400; //アイテム復活時間.
 
     //[障害物 > レーザー(全体)]
-    inline constexpr int LASER_REF_ROT_MAX     = 10; //レーザー(reflected)の曲がる限界角度.
-    inline constexpr int LASER_REF_TRACK_ST_TM = 10; //レーザー(reflected)の追尾開始時間.
-    inline constexpr int LASER_REF_TRACK_ED_TM = 30; //レーザー(reflected)の追尾終了時間.
+    inline constexpr int LASER_REF_ROT_MAX     = 10; //レーザー[reflected]の曲がる限界角度.
+    inline constexpr int LASER_REF_TRACK_ST_TM = 10; //レーザー[reflected]の追尾開始時間.
+    inline constexpr int LASER_REF_TRACK_ED_TM = 30; //レーザー[reflected]の追尾終了時間.
 
-    inline constexpr double LASER_NOR_SPEED = 0.1;  //レーザー(normal)の速度.
-    inline constexpr double LASER_STR_SPEED = 50.0; //レーザー(straight)の速度.
-    inline constexpr double LASER_REF_SPEED = 0.5;  //レーザー(reflected)の速度.
+    inline constexpr double LASER_NOR_SPEED      = 0.1;   //レーザー[normal]の速度.
+    inline constexpr double LASER_STR_SPEED      = 50.0;  //レーザー[straight]の速度.
+    inline constexpr double LASER_REF_SPEED      = 0.5;   //レーザー[reflected]の速度.
+    inline constexpr double LASER_REF_SLOW_SPEED = 0.1;   //レーザー[reflected]のスロー中の速度(通常より遅めにすることで一気に加速するヒットストップを演出)
 
     inline constexpr int LASER_LINE_DEL_TIME = 64; //レーザー描画線が消える時間.
     inline constexpr int LASER_LINE_DRAW_LEN = 2;  //レーザー描画線を描く最低の長さ(DrawLineAAの関係上).

@@ -106,6 +106,12 @@ void MenuScene::MenuCursor::Update(double counter) {
 //項目を増やす時は、ここに1つ足すだけでよい.
 void MenuScene::InitOptions() {
 
+	/*
+	   label    : 選択肢の文字
+	   lore     : 右下の説明文
+	   movieKey : 右上で再生する動画の保存名
+	   onSelect : 選択肢を押した時の処理
+	*/
 	options = {
 		//[0] エンドレスモード.
 		{
@@ -121,6 +127,7 @@ void MenuScene::InitOptions() {
 			},
 			.movieKey = _T("menu_movie1"),
 			.onSelect = []() {
+				//エンドレスモードでゲーム開始.
 				StartGame(StageType::Endless, BGType::Space3D, gameMng->GetGameSceneBgm(), Config::BGM_VOLUME_ENDLESS);
 			}
 		},
@@ -138,10 +145,23 @@ void MenuScene::InitOptions() {
 			},
 			.movieKey = _T("menu_movie2"),
 			.onSelect = []() {
+				//チュートリアルモードでゲーム開始.
 				StartGame(StageType::Tutorial, BGType::Tile, _T("BGM_Tutorial"), Config::BGM_VOLUME_TUTORIAL);
 			}
 		},
-		//[2] タイトルへ戻る.
+		//[2] 設定.
+		{
+			.label = _T("設定"),
+			.lore = {
+				_T("設定画面に移動します。")
+			},
+			.movieKey = _T("menu_movie3"), //TODO <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
+			.onSelect = []() {
+				//TODO
+				Debug::Log(_T("設定画面に移動する"));
+			}
+		},
+		//[3] タイトルへ戻る.
 		{
 			.label = _T("タイトルに戻る"),
 			.lore = {
@@ -149,6 +169,7 @@ void MenuScene::InitOptions() {
 			},
 			.movieKey = _T("menu_movie3"),
 			.onSelect = []() {
+				//タイトルシーンへ移動.
 				sceneMng->SetScene(_T("Title"));
 				App::Reset();
 			}
@@ -157,7 +178,11 @@ void MenuScene::InitOptions() {
 
 	//サムネ動画を取得.
 	for (auto& i : options) {
-		i.movie = GraphMng::Get(i.movieKey);
+		Graph* graph;
+		//取得成功できるかチェック.
+		if (GraphMng::TryGet(i.movieKey, &graph)) {
+			i.movie = graph;
+		}
 	}
 }
 

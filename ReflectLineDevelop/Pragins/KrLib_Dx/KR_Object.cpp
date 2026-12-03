@@ -64,15 +64,15 @@ namespace KR
 	}
 	//距離を求める.
 	double ObjectShape::Dist(DBL_XY pos) {
-		return Calc::Dist(GetPos(), pos);
+		return (GetPos() - pos).Dist();
 	}
 	//角度と長さから円周上の座標を求める.
-	DBL_XY ObjectShape::ArcPos(double ang, double len) {
+	DBL_XY ObjectShape::ArcPos(ANGLE ang, double len) {
 		return Calc::ArcPos(GetPos(), ang, len);
 	}
 	//対象座標を見た時の方向を求める.
-	double ObjectShape::FacingAng(DBL_XY targetPos) {
-		return Calc::FacingAng(GetPos(), targetPos);
+	ANGLE ObjectShape::FacingAng(DBL_XY targetPos) {
+		return (targetPos - GetPos()).Angle();
 	}
 
 	//移動操作.
@@ -212,7 +212,7 @@ namespace KR
 	}
 
 	//DrawRotaGraph描画.
-	void ObjectShape::DrawRotaGraph(double ang, double sizeRate, INT_XY pivot, bool useFloat, bool isCameraDisp) {
+	void ObjectShape::DrawRotaGraph(ANGLE ang, double sizeRate, INT_XY pivot, bool useFloat, bool isCameraDisp) {
 
 		//非アクティブなら描画しない.
 		if (!isActive) { return; }

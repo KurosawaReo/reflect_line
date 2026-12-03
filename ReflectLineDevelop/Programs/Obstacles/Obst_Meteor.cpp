@@ -132,9 +132,9 @@ void Meteor::Spawn() {
 		goalPos.x = Calc::RandNum(Config::WINDOW_WID/2 - Config::METEOR_GOAL_RAND_RANGE, Config::WINDOW_WID/2 + Config::METEOR_GOAL_RAND_RANGE);
 		goalPos.y = Calc::RandNum(Config::WINDOW_HEI/2 - Config::METEOR_GOAL_RAND_RANGE, Config::WINDOW_HEI/2 + Config::METEOR_GOAL_RAND_RANGE);
 		//目標地点までの角度を求める.
-		const double goalAng = (goalPos.ToDbl() - pos).Angle();
+		const ANGLE goalAng = (goalPos.ToDbl() - pos).Angle();
 		//xとyのvectorに分解.
-		vel = Calc::AngToVector(goalAng);
+		vel = goalAng.Vector();
 	}
 
 	//隕石の設定.
@@ -214,16 +214,16 @@ void Meteor::UpdateMeteoLine() {
 		if (state == MeteorState::Destroy) {
 
 			//①隕石を構成する線の情報.
-			DBL_XY lineMidPos   = Calc::MidPos   (shape.line[i].stPos, shape.line[i].edPos); //中点の位置.
-			double lineLen      = Calc::Dist     (shape.line[i].stPos, lineMidPos);			 //長さの半分.
-			double lineAng      = Calc::FacingAng(lineMidPos, shape.line[i].stPos);			 //角度.
+			DBL_XY lineMidPos   = Calc::MidPos(shape.line[i].stPos, shape.line[i].edPos); //中点の位置.
+			double lineLen      = (shape.line[i].stPos - lineMidPos).Dist();			  //長さの半分.
+			ANGLE  lineAng      = (shape.line[i].stPos - lineMidPos).Angle();			  //角度.
 			//②隕石の中央からどんどん離していく.
-			double pivotDis     = Calc::Dist     (pos, lineMidPos);							 //隕石の中央からの距離.
-			double pivotAng     = Calc::FacingAng(pos, lineMidPos);							 //隕石の中央から見た角度.
-			DBL_XY newPos       = Calc::ArcPos   (pos, pivotAng, pivotDis+destroyCntr);		 //距離を増やす.
+			double pivotDis     = (lineMidPos - pos).Dist();							  //隕石の中央からの距離.
+			ANGLE  pivotAng     = (lineMidPos - pos).Angle();							  //隕石の中央から見た角度.
+			DBL_XY newPos       = Calc::ArcPos(pos, pivotAng, pivotDis+destroyCntr);	  //距離を増やす.
 			//③新たな線の始点と終点.
-			shape.line[i].stPos = Calc::ArcPos   (newPos, lineAng    +destroyCntr, lineLen);
-			shape.line[i].edPos = Calc::ArcPos   (newPos, lineAng+180+destroyCntr, lineLen);
+			shape.line[i].stPos = Calc::ArcPos(newPos, ANGLE(lineAng    +destroyCntr), lineLen);
+			shape.line[i].edPos = Calc::ArcPos(newPos, ANGLE(lineAng+180+destroyCntr), lineLen);
 		}
 	}
 }

@@ -255,8 +255,8 @@ namespace KR
 		Line line; //描画用の線.
 
 		//ベクトルを求める.
-		DBL_XY vec1 = Calc::AngToVector(pie.stAng);            //扇の始まりの角度.
-		DBL_XY vec2 = Calc::AngToVector(pie.stAng + pie.arcAng); //扇の終わりの角度.
+		DBL_XY vec1 = pie.stAng.Vector();			          //扇の始まりの角度.
+		DBL_XY vec2 = ANGLE(pie.stAng + pie.arcAng).Vector(); //扇の終わりの角度.
 		//座標を求める.
 		DBL_XY pos1 = pie.pos + vec1 * pie.r;
 		DBL_XY pos2 = pie.pos + vec2 * pie.r;
@@ -290,23 +290,24 @@ namespace KR
 	*/
 	void DrawArcKR(const Pie& pie, bool isAnti, bool isCameraDisp) {
 
-		const double addAng = 1.0;                    //一度で描く線の長さ.
+		const double addAng = 1.0;                   //一度で描く線の長さ.
+		const double stAng = pie.stAng;              //弧の始まりの角度.
 		const double edAng = pie.stAng + pie.arcAng; //弧の終わりの角度.
 
-		for (double i = pie.stAng; i <= edAng - addAng; i += addAng) {
+		for (double i = stAng; i <= edAng - addAng; i += addAng) {
 
 			//角度の設定.
 			double ang1 = i - 1;
-			ang1 = max(ang1, pie.stAng); //下限.
+			ang1 = max(ang1, stAng); //下限.
 			double ang2 = i + addAng + 1;
-			ang2 = min(ang2, edAng);     //上限.
+			ang2 = min(ang2, edAng); //上限.
 			//座標の設定.
 			DBL_XY pos1 = Calc::ArcPos(pie.pos, ang1, pie.r); //繋ぎ目が綺麗になるよう角度を-1する.
 			DBL_XY pos2 = Calc::ArcPos(pie.pos, ang2, pie.r); //繋ぎ目が綺麗になるよう角度を+1する.
 
 			Line line;
 			line.stPos = pos1;
-			line.edPos = pie.pos;
+			line.edPos = pos2;
 			line.color = pie.color;
 			line.thick = pie.thick;
 			//線を描画.
@@ -397,6 +398,7 @@ namespace KR
 				line.stPos = Calc::SplinePoint(spline, degree, t);
 				line.edPos = Calc::SplinePoint(spline, degree, nt);
 				line.thick = spline.thick;
+				line.color = spline.color;
 				//描画.
 				try {
 					line.Draw(isAnti, isCameraDisp);

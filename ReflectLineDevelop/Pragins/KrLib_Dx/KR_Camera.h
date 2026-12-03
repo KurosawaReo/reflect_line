@@ -1,6 +1,6 @@
 /*
    - KR_Camera.h - (DxLib)
-   ver.2026/06/12
+   ver.2026/12/02
 
    カメラ機能。現状2Dのみ対応。
 */
@@ -29,8 +29,8 @@ namespace KR
 
 	//▼ ===== 変数 ===== ▼.
 	private:
-		DBL_XY  cameraPos{}; //カメラ座標.
-		double  cameraAng{}; //カメラ角度(2D用)
+		DBL_XY cameraPos{}; //カメラ座標.
+		ANGLE  cameraAng{}; //カメラ角度(2D用)
 
 	//▼ ===== 関数 ===== ▼.
 	private:
@@ -40,13 +40,13 @@ namespace KR
 	public:
 		//get.
 		static DBL_XY GetPos() { return {inst.cameraPos.x, inst.cameraPos.y}; }
-		static double GetAng() { return inst.cameraAng; }
+		static ANGLE  GetAng() { return inst.cameraAng; }
 
 		//set, add.
 		static void SetPos(DBL_XY _pos);
-		static void SetAng(double _ang);
+		static void SetAng(ANGLE  _ang);
 		static void AddPos(DBL_XY _pos, bool isLocal = false);
-		static void AddAng(double _ang);
+		static void AddAng(ANGLE  _ang);
 
 		//使用禁止.
 		Camera(const Camera&) = delete;

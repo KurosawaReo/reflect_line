@@ -144,12 +144,11 @@ void MeteorManager::BreakMeteor(DBL_XY pos, bool isScore, double scale) {
 		//いくつか出す.
 		for (int i = 0; i < Config::METEOR_BREAK_ANIM_CNT; i++) {
 
-			double newDig = _flt(Calc::RandNum(0, 3599) / 10);			//飛ぶ方向抽選.
-			data.vec   = Calc::AngToVector(newDig);						//ベクトルに反映.
-
-			data.speed = _flt(Calc::RandNum(50, 200) / 10 * scale);		//速度抽選.
-			data.len   = _flt(Calc::RandNum(30, 120) / 10 * scale);		//長さ抽選.
-			data.ang   = _flt(Calc::RandNum(0, 3599) / 10);				//角度抽選.
+			ANGLE newDig = ANGLE(Calc::RandNum(0, 3599) / 10.0);		//飛ぶ方向抽選.
+			data.vec   = newDig.Vector();								//ベクトルに反映.
+			data.speed = _flt(Calc::RandNum(50, 200) / 10.0 * scale);	//速度抽選.
+			data.len   = _flt(Calc::RandNum(30, 120) / 10.0 * scale);	//長さ抽選.
+			data.ang   = _flt(Calc::RandNum(0, 3599) / 10.0);			//角度抽選.
 			effectMng->SpawnEffect(data);								//エフェクト出現.
 		}
 	}

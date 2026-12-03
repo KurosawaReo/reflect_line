@@ -65,7 +65,7 @@ namespace KR
 		}
 	}
 	//DrawRotaStringÇÃâ¸ë¢î≈.
-	void DrawStr::DrawRota(INT_XY extend, INT_XY pivot, double ang, bool isVertical, int font, bool isCameraDisp) {
+	void DrawStr::DrawRota(INT_XY extend, INT_XY pivot, ANGLE ang, bool isVertical, int font, bool isCameraDisp) {
 
 		DBL_XY newPos = pos.ToDbl(); //ï`âÊç¿ïW.
 		double newAng = ang;         //ï`âÊäpìx.

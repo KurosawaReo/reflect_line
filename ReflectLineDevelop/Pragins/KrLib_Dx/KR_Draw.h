@@ -1,6 +1,6 @@
 /*
    - KR_Draw.h - (DxLib)
-   ver.2026/11/02
+   ver.2026/12/02
 
    ï`âÊÇ…ä÷Ç∑ÇÈã@î\ÅB
 */
@@ -53,7 +53,7 @@ namespace KR
 
 		//ï`âÊ.
 		void Draw	 (                                                                         Anchor anc = Anchor::Mid, int font = -1, bool isCameraDisp = true);
-		void DrawRota(INT_XY extend, INT_XY pivot, double ang, bool isVertical,                                          int font = -1, bool isCameraDisp = true);
+		void DrawRota(INT_XY extend, INT_XY pivot, ANGLE ang, bool isVertical,                                           int font = -1, bool isCameraDisp = true);
 		void DrawModi(INT_XY luPos, INT_XY ruPos, INT_XY rdPos, INT_XY ldPos, bool isVertical,                           int font = -1, bool isCameraDisp = true);
 	};
 

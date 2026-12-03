@@ -195,7 +195,7 @@ namespace KR
 	}
 
 	//画像描画(Rota)
-	void Graph::DrawRota(DBL_XY pos, double extend, double ang, INT_XY pivot, bool isTrans, bool useFloat, bool isCameraDisp) const {
+	void Graph::DrawRota(DBL_XY pos, double extend, ANGLE ang, INT_XY pivot, bool isTrans, bool useFloat, bool isCameraDisp) const {
 
 		if (handle == NONE_HANDLE) {
 			throw ErrorMsg(_T("Graph::DrawRota"), _T("ハンドル未設定"));
@@ -210,15 +210,15 @@ namespace KR
 
 			//[world基準]
 			//カメラ→画像 の距離.
-			const double wrdDist = Calc::Dist     (Camera::GetPos(), pos);
+			const double wrdDist = (pos - Camera::GetPos()).Dist();
 			//カメラ→画像 の角度.
-			const double wrdAng  = Calc::FacingAng(Camera::GetPos(), pos);
+			const ANGLE  wrdAng  = (pos - Camera::GetPos()).Angle();
 
 			//[camera基準]
 			//カメラ→画像 の角度.
-			const double cmrAng = wrdAng - Camera::GetAng(); //カメラの角度を0とする.
+			const ANGLE  cmrAng = wrdAng - Camera::GetAng(); //カメラの角度を0とする.
 			//カメラ→画像 の位置.
-			const DBL_XY cmrPos = Calc::AngToVector(cmrAng) * wrdDist; //方向 * 距離.
+			const DBL_XY cmrPos = cmrAng.Vector() * wrdDist; //方向 * 距離.
 			
 			//描画座標が確定.
 			//カメラ基準にするため、画面の半分ずらす.
