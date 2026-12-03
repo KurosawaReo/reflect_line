@@ -35,7 +35,7 @@
 //[設定]
 namespace Config {
 
-    inline constexpr auto GAME_VERSION = _T("ver.2026/11/27"); //「REFLECT LINE」のバージョン.
+    inline constexpr auto GAME_VERSION = _T("ver.2026/12/03"); //「REFLECT LINE」のバージョン.
 
     //[ファイル]
     inline constexpr auto FILE_DATA_SCORE   = _T("Datas/highscore.data"); //ハイスコア記録.

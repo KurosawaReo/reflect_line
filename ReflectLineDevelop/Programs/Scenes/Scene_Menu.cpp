@@ -150,17 +150,19 @@ void MenuScene::InitOptions() {
 			}
 		},
 		//[2] 設定.
+		//【TODO】これから作る.
+		/*
 		{
 			.label = _T("設定"),
 			.lore = {
 				_T("設定画面に移動します。")
 			},
-			.movieKey = _T("menu_movie3"), //TODO <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
+			.movieKey = _T("menu_movie3"),
 			.onSelect = []() {
-				//TODO
 				Debug::Log(_T("設定画面に移動する"));
 			}
 		},
+		*/
 		//[3] タイトルへ戻る.
 		{
 			.label = _T("タイトルに戻る"),
