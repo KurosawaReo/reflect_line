@@ -26,8 +26,10 @@ static void StartGame(StageType stage, BGType bg, const MY_STRING& bgmName, int 
 	gameData->stage = stage;		//ステージ種別.
 	bgMng->SetBgType(bg);			//背景変更.
 
-	//プレイログに記録.
-	gameMng->WritePlayLog(stage);
+	//プレイログに記録(チュートリアルのみ)
+	if (stage == StageType::Tutorial) {
+		gameMng->WritePlayLog(stage);
+	}
 
 #if !defined BGM_NONE
 	//BGMを切り替え.
