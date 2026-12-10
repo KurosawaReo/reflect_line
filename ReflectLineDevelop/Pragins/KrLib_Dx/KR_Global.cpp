@@ -15,6 +15,7 @@ namespace KR
 
 		switch (id) {
 			//                                {   B    G    R    A }
+			//基本色.
 			case ColorID::Red:         return {   0,   0, 255, 255 }; 
 			case ColorID::Orange:      return {   0, 128, 255, 255 };
 			case ColorID::Yellow:      return {   0, 255, 255, 255 }; 
@@ -30,6 +31,24 @@ namespace KR
 			case ColorID::White:       return { 255, 255, 255, 255 };
 			case ColorID::Gray:        return { 128, 128, 128, 255 }; 
 			case ColorID::Black:       return {   0,   0,   0, 255 };
+
+			//拡張色.
+			case ColorID::Gold:        return {  55, 175, 212, 255 };
+			case ColorID::Silver:      return { 192, 192, 192, 255 };
+			case ColorID::Platinum:    return { 240, 225, 205, 255 };
+			case ColorID::DarkGray:    return {  64,  64,  64, 255 };
+			case ColorID::Copper:      return {  51, 115, 184, 255 };
+			case ColorID::Brown:       return {  19,  69, 139, 255 };
+			case ColorID::Beige:       return { 168, 204, 245, 255 };
+			case ColorID::Olive:       return {   0, 128, 128, 255 };
+			case ColorID::DarkGreen:   return {  50, 100,   0, 255 };
+			case ColorID::Mint:        return { 200, 255, 170, 255 };
+			case ColorID::Teal:        return { 128, 128,   0, 255 };
+			case ColorID::Turquoise:   return { 208, 224,  64, 255 };
+			case ColorID::SteelBlue:   return { 180, 130,  70, 255 };
+			case ColorID::Navy:        return { 128,   0,   0, 255 };
+			case ColorID::Lavender:    return { 255, 170, 190, 255 };
+			case ColorID::Plum:        return { 133,  69, 142, 255 };
 		}
 		//不正な列挙値.
 		return {0, 0, 0, 0};

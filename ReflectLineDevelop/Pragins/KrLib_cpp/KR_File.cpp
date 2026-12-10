@@ -12,18 +12,18 @@ namespace KR
     }
 
     //ファイルを開く.
-    bool File::Open(MY_STRING filePath, FileOpenMode mode) {
+    bool File::Open(MY_STRING filePath, Flags<FileOpenMode> mode) {
 
         Close();           //先に閉じる.
         MakeDir(filePath); //ディレクトリがなければ作成.
 
         //モード判定.
         std::ios::openmode stdMode = {};
-        if (HasFlag(mode, FileOpenMode::In))     { stdMode |= std::ios::in;     }
-        if (HasFlag(mode, FileOpenMode::Out))    { stdMode |= std::ios::out;    }
-        if (HasFlag(mode, FileOpenMode::App))    { stdMode |= std::ios::app;    }
-        if (HasFlag(mode, FileOpenMode::Trunc))  { stdMode |= std::ios::trunc;  }
-        if (HasFlag(mode, FileOpenMode::Binary)) { stdMode |= std::ios::binary; }
+        if (mode.Has(FileOpenMode::In))     { stdMode |= std::ios::in;     }
+        if (mode.Has(FileOpenMode::Out))    { stdMode |= std::ios::out;    }
+        if (mode.Has(FileOpenMode::App))    { stdMode |= std::ios::app;    }
+        if (mode.Has(FileOpenMode::Trunc))  { stdMode |= std::ios::trunc;  }
+        if (mode.Has(FileOpenMode::Binary)) { stdMode |= std::ios::binary; }
         //エラーチェック.
         if (stdMode == std::ios::openmode{})
         {

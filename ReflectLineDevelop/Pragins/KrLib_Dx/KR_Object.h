@@ -1,6 +1,6 @@
 /*
    - KR_Object.h - (DxLib)
-   ver.2026/12/02
+   ver.2026/12/10
 
    オブジェクト機能。
    描画や当たり判定などの機能をオブジェクト指向で使える。
@@ -58,14 +58,14 @@ namespace KR
 		void         StopImageAnim  (bool isStop);
 		//Calcの機能.
 		void         FixPosInArea   (DBL_RECT rect);
-		bool         IsOutInArea    (DBL_RECT rect, bool isCompOut, Surface* surface = nullptr);
+		bool         IsOutInArea    (DBL_RECT rect, bool isCompOut, Flags<Surface>* surface = nullptr);
 		double       Dist			(DBL_XY pos);
 		DBL_XY       ArcPos		    (ANGLE ang, double len);
 		ANGLE        FacingAng		(DBL_XY targetPos);
 		//Inputの機能.
-		void         MoveKey4Dir    (float speed, bool isWASD = true, bool isArrow = true, bool isUpDown = true, bool isLeftRight = true);
-		void         MovePad4Dir    (float speed);
-		void         MovePadStick   (float speed);
+		DBL_XY       MoveKey4Dir    (float speed, Flags<MoveKey> keys = MoveKey::All, Flags<InputAxis> axes = InputAxis::All);
+		DBL_XY       MovePad4Dir    (float speed);
+		DBL_XY       MovePadStick   (float speed);
 		void         MoveMousePos   (bool isMoveX = true, bool isMoveY = true);
 		//Drawの機能.
 		virtual void DrawShape      (bool isFill = true, bool isAnti = false, bool isCameraDisp = true) const = 0;

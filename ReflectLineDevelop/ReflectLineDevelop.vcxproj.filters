@@ -320,5 +320,8 @@
     <ClInclude Include="Programs\UIManager.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
+    <ClInclude Include="Pragins\KrLib_cpp\KR_FlagEnum.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>

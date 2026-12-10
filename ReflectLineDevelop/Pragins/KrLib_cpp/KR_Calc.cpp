@@ -19,7 +19,7 @@ namespace KR
 		}
 
 		//エリアの範囲外かどうか.
-		bool IsOutInArea(DBL_XY pos, INT_XY size, DBL_RECT rect, bool isCompOut, Surface* surface) {
+		bool IsOutInArea(DBL_XY pos, INT_XY size, DBL_RECT rect, bool isCompOut, Flags<Surface>* surface) {
 
 			bool IsOutHori = false; //左右面から出たか.
 			bool IsOutVert = false; //上下面から出たか.

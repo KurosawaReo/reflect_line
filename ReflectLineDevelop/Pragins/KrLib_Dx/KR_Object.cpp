@@ -59,7 +59,7 @@ namespace KR
 		SetPos(pos);										//座標をset.
 	}
 	//エリアを越えているかどうか.
-	bool ObjectShape::IsOutInArea(DBL_RECT rect, bool isCompOut, Surface* surface) {
+	bool ObjectShape::IsOutInArea(DBL_RECT rect, bool isCompOut, Flags<Surface>* surface) {
 		return Calc::IsOutInArea(GetPos(), GetSize().ToInt(), rect, isCompOut, surface);
 	}
 	//距離を求める.
@@ -76,23 +76,29 @@ namespace KR
 	}
 
 	//移動操作.
-	void ObjectShape::MoveKey4Dir(float speed, bool isWASD, bool isArrow, bool isUpDown, bool isLeftRight) {
+	DBL_XY ObjectShape::MoveKey4Dir(float speed, Flags<MoveKey> keys, Flags<InputAxis> axes) {
 		//入力取得.
-		const DBL_XY input = ManagerInsts::Get<InputMng>()->GetKey4Dir(isWASD, isArrow, isUpDown, isLeftRight);
+		const DBL_XY input = ManagerInsts::Get<InputMng>()->GetKey4Dir(keys, axes);
 		//現在地 + 入力 * 速度.
-		SetPos(GetPos() + input * speed);
+		AddPos(input * speed);
+		//入力結果を返す.
+		return input;
 	}
-	void ObjectShape::MovePad4Dir(float speed) {
+	DBL_XY ObjectShape::MovePad4Dir(float speed) {
 		//入力取得.
 		const DBL_XY input = ManagerInsts::Get<InputMng>()->GetPad4Dir();
 		//現在地 + 入力 * 速度.
-		SetPos(GetPos() + input * speed);
+		AddPos(input * speed);
+		//入力結果を返す.
+		return input;
 	}
-	void ObjectShape::MovePadStick(float speed) {
+	DBL_XY ObjectShape::MovePadStick(float speed) {
 		//入力取得.
 		const DBL_XY input = ManagerInsts::Get<InputMng>()->GetPadStick();
 		//現在地 + 入力 * 速度.
-		SetPos(GetPos() + input * speed);
+		AddPos(input * speed);
+		//入力結果を返す.
+		return input;
 	}
 	void ObjectShape::MoveMousePos(bool isMoveX, bool isMoveY) {
 		//入力取得.

@@ -79,13 +79,34 @@ namespace KR
 	}
 
 	//キーボード操作取得(上下左右キー)
-	DBL_XY InputMng::GetKey4Dir(bool isWASD, bool isArrow, bool isUpDown, bool isLeftRight) {
+	DBL_XY InputMng::GetKey4Dir(Flags<MoveKey> keys, Flags<InputAxis> axes) {
+
+		//フラグをboolに展開して, 以降の処理は元のまま使う.
+		const bool isWASD  = keys.Has(MoveKey::WASD);
+		const bool isArrow = keys.Has(MoveKey::Arrow);
+		const bool isHori  = axes.Has(InputAxis::Horizontal);
+		const bool isVert  = axes.Has(InputAxis::Vertical);
 
 		//キー入力に応じて移動力を与える.
 		INT_XY vec{};
 
+		//左右入力が有効なら.
+		if (isHori) {
+			if (
+				(IsPushKey(KeyID::Left) && isArrow) ||
+				(IsPushKey(KeyID::A) && isWASD)
+			){
+				vec.x += -1;
+			}
+			if (
+				(IsPushKey(KeyID::Right) && isArrow) ||
+				(IsPushKey(KeyID::D) && isWASD)
+			){
+				vec.x += +1;
+			}
+		}
 		//上下入力が有効なら.
-		if (isUpDown) {
+		if (isVert) {
 			if (
 				(IsPushKey(KeyID::Up) && isArrow) ||
 				(IsPushKey(KeyID::W)  && isWASD)
@@ -97,22 +118,6 @@ namespace KR
 				(IsPushKey(KeyID::S)    && isWASD)
 			){
 				vec.y += +1;
-			}
-		}
-
-		//左右入力が有効なら.
-		if (isLeftRight) {
-			if (
-				(IsPushKey(KeyID::Left) && isArrow) ||
-				(IsPushKey(KeyID::A)    && isWASD)
-			){
-				vec.x += -1;
-			}
-			if (
-				(IsPushKey(KeyID::Right) && isArrow) ||
-				(IsPushKey(KeyID::D)     && isWASD)
-			){
-				vec.x += +1;
 			}
 		}
 
