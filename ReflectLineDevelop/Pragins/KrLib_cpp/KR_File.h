@@ -38,24 +38,7 @@ namespace KR
         Read  = In,          //読み込み.
         Write = Out | Trunc, //書き込み(既存内容を消去)
     };
-    //OR演算子で記述できるように.
-    inline FileOpenMode operator|(FileOpenMode lhs, FileOpenMode rhs)
-    {
-        using T = std::underlying_type_t<FileOpenMode>;
-
-        return static_cast<FileOpenMode>(
-            static_cast<T>(lhs) | static_cast<T>(rhs)
-        );
-    }
-    //FileOpenModeが持つフラグを判定する.
-    //enum classはビット演算できないため、一度整数型に変換して判定する.
-    inline static bool HasFlag(FileOpenMode value, FileOpenMode flag)
-    {
-        //enum classの基底型(intなど)を取得.
-        using T = std::underlying_type_t<FileOpenMode>;
-        //指定したフラグがONならtrue.
-        return (static_cast<T>(value) & static_cast<T>(flag)) != 0;
-    }
+    _flag_enum(FileOpenMode);
 
     //ファイルクラス.
     class File final
@@ -75,7 +58,7 @@ namespace KR
         bool IsEOF();
 
         //ファイルを開く.
-        bool Open(MY_STRING filePath, FileOpenMode mode);
+        bool Open(MY_STRING filePath, Flags<FileOpenMode> mode);
         //ファイルを閉じる.
         void Close();
         //ディレクトリ作成.

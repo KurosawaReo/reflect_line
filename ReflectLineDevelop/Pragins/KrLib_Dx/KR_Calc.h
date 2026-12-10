@@ -1,6 +1,6 @@
 /*
    - KR_Calc.h - (DxLib)
-   ver.2026/12/03
+   ver.2026/12/10
 
    当たり判定などの計算機能。
 */
@@ -24,7 +24,7 @@ namespace KR
 		//当たり判定(図形と図形)
 		bool	HitCirCir	(const Circle& cir1,  const Circle& cir2);
 		bool	HitBoxBox	(const Box&    box1,  const Box&    box2);
-		bool	HitBoxCir	(const Box&    box,   const Circle& cir,  Surface* surface    = nullptr);
+		bool	HitBoxCir	(const Box&    box,   const Circle& cir,  Flags<Surface>* surface = nullptr);
 		bool	HitLineCir	(const Line&   line,  const Circle& cir,  DBL_XY*  nearestPos = nullptr);
 		bool	HitLineLine	(const Line&   line1, const Line&   line2);
 

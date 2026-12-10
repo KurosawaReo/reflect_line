@@ -113,7 +113,10 @@ namespace KR
 		}
 		//アンチエイリアスなし.
 		else {
-			int err = DrawCircle(_int_r(drawPos.x), _int_r(drawPos.y), _int_r(cir.r), cir.color.GetColorCode(), isFill, _int_r(cir.thick));
+			//整数に丸めると0になるので, 最低1にする.
+			const int thick = (_int_r(cir.thick) < 1) ? 1 : _int_r(cir.thick);
+
+			int err = DrawCircle(_int_r(drawPos.x), _int_r(drawPos.y), _int_r(cir.r), cir.color.GetColorCode(), isFill, thick);
 			if (err < 0) {
 				throw ErrorMsg(_T("DrawCircleKR"), _T("DrawCircleエラー"));
 				return;

@@ -235,7 +235,7 @@ namespace KR
 		void   AddAction       (MY_STRING name, PadArcadeID id);
 
 		//Žæ“¾.
-		DBL_XY GetKey4Dir(bool isWASD = true, bool isArrow = true, bool isUpDown = true, bool isLeftRight = true);
+		DBL_XY GetKey4Dir(Flags<MoveKey> keys = MoveKey::All, Flags<InputAxis> axes = InputAxis::All);
 		DBL_XY GetPad4Dir();
 		DBL_XY GetPadStick();
 		DBL_XY GetMousePos();

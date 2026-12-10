@@ -1,6 +1,6 @@
 /*
    - KR_Global.h - (DxLib)
-   ver.2026/12/03
+   ver.2026/12/10
 
    KrLib全体で使う汎用プログラム。
 */
@@ -29,24 +29,61 @@ namespace KR
 		LD, D,   RD,
 	};
 
-	//カラーID(15色対応)
+	//有効にする入力の軸.
+	enum class InputAxis 
+	{
+		Horizontal	= 1 << 0,	//水平(左右)
+		Vertical	= 1 << 1,	//垂直(上下)
+		All			= Horizontal | Vertical
+	};
+	template<> struct IsFlagEnum<InputAxis> : std::true_type {};
+
+	//移動キー.
+	enum class MoveKey 
+	{
+		WASD	= 1 << 0,	//WASDキー.
+		Arrow	= 1 << 1,	//矢印キー.
+		All		= WASD | Arrow
+	};
+	template<> struct IsFlagEnum<MoveKey> : std::true_type {};
+
+	//カラーID(基本15色+拡張16色対応)
 	enum class ColorID
 	{
-		Red,
-		Orange,
-		Yellow,
-		Lime,
-		Green,
-		SpringGreen,
-		SkyBlue,
-		Cyan,
-		Blue,
-		Purple,
-		Pink,
-		Magenta,
-		White,
-		Gray,
-		Black,
+		//--- 基本色 ---
+		Red,			//赤.
+		Orange,			//橙.
+		Yellow,			//黄.
+		Lime,			//黄緑.
+		Green,			//緑.
+		SpringGreen,	//青みがかった明るい緑.
+		SkyBlue,		//空色.
+		Cyan,			//水色(シアン).
+		Blue,			//青.
+		Purple,			//青紫.
+		Pink,			//ピンク(赤紫寄り).
+		Magenta,		//赤紫.
+		White,			//白.
+		Gray,			//灰色.
+		Black,			//黒.
+
+		//--- 拡張色 ---
+		Gold,			//深みのある金色.
+		Silver,			//銀色.
+		Platinum,		//青みがかった明るい銀白色.
+		DarkGray,		//濃い灰色.
+		Copper,			//銅色(赤みの強い茶橙).
+		Brown,			//茶色.
+		Beige,			//肌色(薄いピーチ).
+		Olive,			//暗い黄緑(オリーブ色).
+		DarkGreen,		//深い緑.
+		Mint,			//淡い緑(ミント).
+		Teal,			//暗い青緑.
+		Turquoise,		//明るい青緑(ターコイズ).
+		SteelBlue,		//くすんだ青(鋼色).
+		Navy,			//濃い紺色.
+		Lavender,		//淡い青紫(ラベンダー).
+		Plum,			//くすんだ赤紫(プラム).
 	};
 
 	//色データ.

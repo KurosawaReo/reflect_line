@@ -77,7 +77,7 @@ namespace KR
 
 		//“–‚½‚è”»’è(lŠp‚Æ‰~)
 		//”CˆÓ‚Åˆø”‚©‚ç“–‚½‚Á‚½–Ê‚ğó‚¯æ‚ê‚é.
-		bool HitBoxCir(const Box& box, const Circle& cir, Surface* surface) {
+		bool HitBoxCir(const Box& box, const Circle& cir, Flags<Surface>* surface) {
 
 			DBL_XY nearest = cir.pos;
 
