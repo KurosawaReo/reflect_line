@@ -1,10 +1,10 @@
 /*
-   - Config_BG2.h -
+   - Const_BG2.h -
 */
 #pragma once
 
 //[ê›íË]
-namespace Config {
+namespace Const {
 	//[îwåi2]
 	namespace BG2 {
 

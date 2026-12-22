@@ -44,7 +44,7 @@ void EffectManager::Update() {
 				//カウンター加算.
 				i->counter++;
 				//消滅する時間.
-				i->eraseCount = Config::SCORE_ANIM_TIME;
+				i->eraseCount = Const::SCORE_ANIM_TIME;
 			}
 			break;
 
@@ -53,7 +53,7 @@ void EffectManager::Update() {
 				//カウンター加算.
 				i->counter++;
 				//消滅する時間.
-				i->eraseCount = Config::PLAYER_DEATH_ANIM_TIME;
+				i->eraseCount = Const::PLAYER_DEATH_ANIM_TIME;
 			}
 			break;
 
@@ -62,7 +62,7 @@ void EffectManager::Update() {
 				//カウンター加算.
 				i->counter += gameData->speedRate;
 				//消滅する時間.
-				i->eraseCount = Config::PLAYER_DASH_SPARK_ANIM_TIME;
+				i->eraseCount = Const::PLAYER_DASH_SPARK_ANIM_TIME;
 				//回転.
 				i->ang += 10 * gameData->speedRate;
 				//減速.
@@ -78,7 +78,7 @@ void EffectManager::Update() {
 				//カウンター加算.
 				i->counter += gameData->speedRate;
 				//消滅する時間.
-				i->eraseCount = Config::PLAYER_ANIM_REFLECT_END;
+				i->eraseCount = Const::PLAYER_ANIM_REFLECT_END;
 			}
 			break;
 
@@ -87,7 +87,7 @@ void EffectManager::Update() {
 				//カウンター加算.
 				i->counter++;
 				//消滅する時間.
-				i->eraseCount = Config::LASER_REF_ANIM_TIME;
+				i->eraseCount = Const::LASER_REF_ANIM_TIME;
 			}
 			break;
 
@@ -96,7 +96,7 @@ void EffectManager::Update() {
 				//カウンター加算.
 				i->counter += gameData->speedRate;
 				//消滅する時間.
-				i->eraseCount = Config::METEOR_BREAK_ANIM_TIME;
+				i->eraseCount = Const::METEOR_BREAK_ANIM_TIME;
 			}
 			break;
 
@@ -105,7 +105,7 @@ void EffectManager::Update() {
 				//カウンター加算.
 				i->counter += gameData->speedRate;
 				//消滅する時間.
-				i->eraseCount = Config::METEOR_BREAK_ANIM_TIME;
+				i->eraseCount = Const::METEOR_BREAK_ANIM_TIME;
 
 				//回転.
 				i->ang += 3 * gameData->speedRate;
@@ -130,7 +130,7 @@ void EffectManager::Update() {
 				//カウンター加算.
 				i->counter++;
 				//消滅する時間.
-				i->eraseCount = Config::MIDDLE_ANIM_TIME;
+				i->eraseCount = Const::MIDDLE_ANIM_TIME;
 			}
 			break;
 
@@ -189,7 +189,7 @@ void EffectManager::Draw() {
 				//透明度.
 				const int alpha = _int_r(255 * AnimEase(EaseType::OutQuad, 1 - effectTime));
 
-				Circle cir = { i.pos, Config::PLAYER_SIZE + i.counter/2, 0xFFFFFF, 1.0f };
+				Circle cir = { i.pos, Const::PLAYER_SIZE + i.counter/2, 0xFFFFFF, 1.0f };
 
 				//描画.
 				DrawMode::Exe(
@@ -263,7 +263,7 @@ void EffectManager::Draw() {
 				//透明度.
 				const int alpha = _int_r(255 * AnimEase(EaseType::OutQuad, 1 - effectTime));
 
-				Circle cir = { i.pos, i.counter, Config::ColorMeteor(i.pos), 1.0f };
+				Circle cir = { i.pos, i.counter, Const::ColorMeteor(i.pos), 1.0f };
 				//描画.
 				DrawMode::Exe(
 					DrawModeID::None, DrawBlendModeID::Alpha, alpha,
@@ -283,7 +283,7 @@ void EffectManager::Draw() {
 				Line line{};
 				line.stPos = ArcPos(i.pos, i.ang,     i.len);
 				line.edPos = ArcPos(i.pos, i.ang+180, i.len);
-			    line.color = Config::ColorMeteor(i.pos);
+			    line.color = Const::ColorMeteor(i.pos);
 				line.thick = 1;
 
 				//描画.

@@ -55,7 +55,7 @@ int WINAPI WinMain(
 	ManagerInsts::NewManager<UIManager>();
 
 	//‰Šú‰»ˆ—.
-	App::InitDx(Config::WINDOW_WID, Config::WINDOW_HEI, Config::IS_WINDOW_MODE, Config::FPS, false);
+	App::InitDx(Const::WINDOW_WID, Const::WINDOW_HEI, Const::IS_WINDOW_MODE, Const::FPS, false);
 	//ƒ‹[ƒvˆ—.
 	App::LoopDx();
 

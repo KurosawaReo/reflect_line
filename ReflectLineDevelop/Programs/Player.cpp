@@ -30,7 +30,7 @@ bool Player::IsMoved() const {
 //ダッシュ反射可能か.
 bool Player::IsDashReflect() const {
 	//継続時間内であれば.
-	if (dashTimer > Config::PLAYER_DASH_DURATION - Config::PLAYER_DASH_REFLECT_TIME) {
+	if (dashTimer > Const::PLAYER_DASH_DURATION - Const::PLAYER_DASH_REFLECT_TIME) {
 		return true; //可能.
 	}
 	return false; //不可能.
@@ -40,12 +40,12 @@ bool Player::IsDashReflect() const {
 void Player::Init()
 {
 	//参照取得.
-	gameData    = ManagerInsts::Get<GameData>();
-	gameMng     = ManagerInsts::Get<GameManager>();
-	effectMng   = ManagerInsts::Get<EffectManager>();
+	gameData     = ManagerInsts::Get<GameData>();
+	gameMng      = ManagerInsts::Get<GameManager>();
+	effectMng    = ManagerInsts::Get<EffectManager>();
 	tutorialMode = ManagerInsts::Get<TutorialMode>();
-	soundMng    = ManagerInsts::Get<SoundMng>();
-	inputMng    = ManagerInsts::Get<InputMng>();
+	soundMng     = ManagerInsts::Get<SoundMng>();
+	inputMng     = ManagerInsts::Get<InputMng>();
 	//画像取得.
 	grPlayerRefBarrier = GraphMng::Get(_T("player_ref_barrier"));
 	grPlayerRefLight   = GraphMng::Get(_T("player_ref_light"));
@@ -59,7 +59,7 @@ void Player::Init()
 //リセット(何回でも行う)
 void Player::Reset()
 {
-	hit       = { App::GetWindowRect().GetMid().ToDbl() + DBL_XY(0, 200), Config::PLAYER_SIZE, {}, {}};
+	hit       = { App::GetWindowRect().GetMid().ToDbl() + DBL_XY(0, 200), Const::PLAYER_SIZE, {}, {}};
 	mode      = PlayerMode::Normal;
 	afterCntr = 1;
 	active    = true;
@@ -116,7 +116,7 @@ void Player::Draw()
 #if defined _DEBUG //Releaseでは入れない.
 	//無敵モード表示.
 	if (isDebug) {
-		DrawStr str(_T("[Debug] 無敵モード"), {Config::WINDOW_WID/2, Config::WINDOW_HEI/2+300}, Config::COLOR_PLY_DEBUG);
+		DrawStr str(_T("[Debug] 無敵モード"), {Const::WINDOW_WID/2, Const::WINDOW_HEI/2+300}, Const::COLOR_PLY_DEBUG);
 		str.Draw(Anchor::Mid, gameData->fonts.at("jp-size3").GetFont());
 	}
 #endif
@@ -170,8 +170,8 @@ void Player::UpdateDash()
 				if (auto i = soundMng->Get(_T("PlayerDash"))) {
 					i->Play(false, 50); //再生.
 				}
-				dashTimer    = Config::PLAYER_DASH_DURATION;
-				dashCooldown = Config::PLAYER_DASH_COOLDOWN;
+				dashTimer    = Const::PLAYER_DASH_DURATION;
+				dashCooldown = Const::PLAYER_DASH_COOLDOWN;
 				isDashing    = true;
 
 				//ダッシュ反射開始.
@@ -199,7 +199,7 @@ void Player::UpdateAfter()
 		afterCntr = 1;
 
 		//残像データを後ろにずらす.
-		for (int i = Config::PLAYER_AFT_IMG_NUM - 1; i > 0; i--)
+		for (int i = Const::PLAYER_AFT_IMG_NUM - 1; i > 0; i--)
 		{
 			after[i] = after[i - 1];
 		}
@@ -224,14 +224,14 @@ void Player::UpdateAfter()
 void Player::DrawAfter()
 {
 	//残像処理.
-	for (int i = 0; i < Config::PLAYER_AFT_IMG_NUM; i++)
+	for (int i = 0; i < Const::PLAYER_AFT_IMG_NUM; i++)
 	{
 		if (!after[i].isActive) { continue; }
 
 		if (hit.pos.x != after[i].pos.x || hit.pos.y != after[i].pos.y) {
 
 			//アニメーション値.
-			const double anim1 = _dbl(i) / Config::PLAYER_AFT_IMG_NUM;
+			const double anim1 = _dbl(i) / Const::PLAYER_AFT_IMG_NUM;
 			const double anim2 = Calc::AnimEase(EaseType::OutQuad, anim1); //遅めに変化する版.
 
 			//描画.
@@ -262,15 +262,15 @@ void Player::DrawAfterNor(int idx) {
 	if (mode == PlayerMode::ItemReflect ||
 		mode == PlayerMode::ItemReflectSuper
 	){
-		color = Config::COLOR_PLY_AFT_REF;
+		color = Const::COLOR_PLY_AFT_REF;
 	}
 	//通常カラー.
 	else
 	{
-		color = Config::COLOR_PLY_AFT_NOR;
+		color = Const::COLOR_PLY_AFT_NOR;
 	}
 	//円描画.
-	Circle cir = { after[idx].pos, Config::PLAYER_SIZE, color, 1.0f };
+	Circle cir = { after[idx].pos, Const::PLAYER_SIZE, color, 1.0f };
 	cir.Draw(Anchor::Mid, false, true);
 }
 
@@ -333,7 +333,7 @@ void Player::DrawAfterDash(int idx, double anim1, double anim2) {
 void Player::DrawPlayer() {
 
 	//透明度計算.
-	const double alpha  = Calc::AnimEase(EaseType::OutQuad, dashTimer / Config::PLAYER_DASH_DURATION);
+	const double alpha  = Calc::AnimEase(EaseType::OutQuad, dashTimer / Const::PLAYER_DASH_DURATION);
 	const double alpha2 = Calc::AnimWave(WaveType::CosLoop, gameMng->GetGameScene()->GetReflectModeTime() * 2);
 
 	//使用する画像名.
@@ -367,7 +367,7 @@ void Player::DrawPlayer() {
 			DrawModeID::None, DrawBlendModeID::Alpha, _int(255 * alpha),
 			[&]() {
 				grDash->DrawExtend(
-					hit.pos, { Config::PLAYER_LIGHT_DRAW_SIZE, Config::PLAYER_LIGHT_DRAW_SIZE }, Anchor::Mid, true, true
+					hit.pos, { Const::PLAYER_LIGHT_DRAW_SIZE, Const::PLAYER_LIGHT_DRAW_SIZE }, Anchor::Mid, true, true
 				);
 			}
 		);
@@ -382,7 +382,7 @@ void Player::DrawPlayer() {
 			DrawModeID::None, DrawBlendModeID::Alpha, _int(80 + 128 * alpha2),
 			[&]() {
 				grPlayerRefBarrier->DrawExtend(
-					hit.pos, { Config::PLAYER_DRAW_SIZE, Config::PLAYER_DRAW_SIZE }, Anchor::Mid, true, true
+					hit.pos, { Const::PLAYER_DRAW_SIZE, Const::PLAYER_DRAW_SIZE }, Anchor::Mid, true, true
 				);
 			}
 		);
@@ -390,7 +390,7 @@ void Player::DrawPlayer() {
 
 	//プレイヤー本体.
 	grPlayer->DrawRota(
-		hit.pos, Config::PLAYER_DRAW_SIZE, imgRot, { 0, 0 }, true, true
+		hit.pos, Const::PLAYER_DRAW_SIZE, imgRot, { 0, 0 }, true, true
 	);
 
 	//チュートリアル用.
@@ -403,7 +403,7 @@ void Player::DrawPlayer() {
 //移動処理(斜め対応)
 void Player::UpdateMove()
 {
-	float speed = Config::PLAYER_MOVE_SPEED;
+	float speed = Const::PLAYER_MOVE_SPEED;
 
 	//目標速度.
 	DBL_XY targetVel{};
@@ -417,9 +417,9 @@ void Player::UpdateMove()
 	//ダッシュ中なら.
 	if (isDashing) {
 		//段々減速.
-		const double rate = Calc::AnimEase(EaseType::OutQuad, dashTimer / Config::PLAYER_DASH_DURATION);
+		const double rate = Calc::AnimEase(EaseType::OutQuad, dashTimer / Const::PLAYER_DASH_DURATION);
 		//速度変化.
-		speed *= _flt(1.0 + Config::PLAYER_DASH_SPEED * rate);
+		speed *= _flt(1.0 + Const::PLAYER_DASH_SPEED * rate);
 		//目標速度変更.
 		targetVel = lastInputVec * speed;
 	}
@@ -429,7 +429,7 @@ void Player::UpdateMove()
 	}
 
 	//Lerp速度.
-	const double moveLerp = Config::PLAYER_MOVE_LERP_SPEED;
+	const double moveLerp = Const::PLAYER_MOVE_LERP_SPEED;
 	//Lerpで目標速度に近づける.
 	velocity.x += (targetVel.x - velocity.x) * moveLerp;
 	velocity.y += (targetVel.y - velocity.y) * moveLerp;
@@ -440,7 +440,7 @@ void Player::UpdateMove()
 	//移動.
 	hit.pos += velocity * gameData->speedRate;
 	//移動限界.
-	Calc::FixPosInArea(&hit.pos, { Config::PLAYER_SIZE * 2,Config::PLAYER_SIZE * 2 }, { 0, 0, Config::WINDOW_WID - 1, Config::WINDOW_HEI - 1 });
+	Calc::FixPosInArea(&hit.pos, { Const::PLAYER_SIZE * 2,Const::PLAYER_SIZE * 2 }, { 0, 0, Const::WINDOW_WID - 1, Const::WINDOW_HEI - 1 });
 }
 
 //死亡処理.

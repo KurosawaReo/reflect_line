@@ -56,7 +56,7 @@ void EndScene::Enter() {
 
 		//一定時間経過したら.
 		ManagerInsts::Get<TimerMng>()->ReservExe(
-			Config::TUTORIAL_RESPAWN_TIME,
+			Const::TUTORIAL_RESPAWN_TIME,
 			[this]() {
 				sceneMng->SetScene(_T("Game")); //ゲームシーンへ戻る.
 			}
@@ -125,7 +125,7 @@ void EndScene::Draw() {
 			DrawModeID::None, DrawBlendModeID::Alpha, _int(255 * anim),
 			[&]() {
 				//GAME OVER.
-				grGameover->DrawExtend({ Config::WINDOW_WID / 2, 370 + 30 * anim }, { 0.5, 0.5 }, Anchor::Mid, true, true);
+				grGameover->DrawExtend({ Const::WINDOW_WID / 2, 370 + 30 * anim }, { 0.5, 0.5 }, Anchor::Mid, true, true);
 				//テキスト.
 				str.Draw(Anchor::Mid, gameData->fonts.at("jp-size3").GetFont());
 			}
@@ -158,7 +158,7 @@ void EndScene::Draw() {
 				),
 			};
 
-			DrawStr str = { _T(""), { Config::WINDOW_WID / 2, Config::WINDOW_HEI / 2 - 20 }, 0xFFFFFF };
+			DrawStr str = { _T(""), { Const::WINDOW_WID / 2, Const::WINDOW_HEI / 2 - 20 }, 0xFFFFFF };
 			//テキストサイズ.
 			const INT_XY textSize = GetTextSize(texts[1], font);
 			//背景用四角形.
@@ -180,7 +180,7 @@ void EndScene::Draw() {
 				[&]() {
 
 					//GAME OVER.
-					grGameover->DrawExtend({ Config::WINDOW_WID / 2, 370 + 30 * anim }, { 0.5, 0.5 }, Anchor::Mid, true, true); //GAME OVER
+					grGameover->DrawExtend({ Const::WINDOW_WID / 2, 370 + 30 * anim }, { 0.5, 0.5 }, Anchor::Mid, true, true); //GAME OVER
 
 					//テキスト(1行ずつ表示)
 					for (auto& i : texts) {
@@ -208,7 +208,7 @@ void EndScene::Draw() {
 					[&]() {
 						//NEW RECORD
 						grNewRecord->DrawExtend(
-							{ Config::WINDOW_WID / 2, Config::WINDOW_HEI / 2 - 330 + anim * 20 }, { 0.4, 0.4 }, Anchor::Mid, true, true
+							{ Const::WINDOW_WID / 2, Const::WINDOW_HEI / 2 - 330 + anim * 20 }, { 0.4, 0.4 }, Anchor::Mid, true, true
 						);
 					}
 				);
@@ -228,7 +228,7 @@ void EndScene::Draw() {
 			//アニメーション値.
 			double anim = Calc::AnimWave(WaveType::CosLoop, timer.GetPassTime() - delay2);
 			//テキスト.
-			DrawStr str(_T(""), { Config::WINDOW_WID / 2, Config::WINDOW_HEI / 2 + 145 }, 0xFFFFFF);
+			DrawStr str(_T(""), { Const::WINDOW_WID / 2, Const::WINDOW_HEI / 2 + 145 }, 0xFFFFFF);
 
 			//[操作表示] 操作によって表示するテキストを変える.
 #if defined INPUT_CHANGE_ARCADE

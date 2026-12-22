@@ -1,11 +1,11 @@
 /*
-   - Config_Title.h -
+   - Const_Title.h -
    タイトルシーンの設定ファイル.
 */
 #pragma once
-#include "Config_Main.h"
+#include "Const_Main.h"
 
-namespace Config {
+namespace Const {
 
 	//[タイトル: 時間(秒)]
 	namespace TitleTime {

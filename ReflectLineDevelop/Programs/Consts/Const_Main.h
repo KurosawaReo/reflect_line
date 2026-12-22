@@ -1,5 +1,5 @@
 /*
-   - Config_Main.h -
+   - Const_Main.h -
    メインの設定ファイル.
 */
 #pragma once
@@ -33,7 +33,7 @@
 /* ============================================================================== */
 
 //[設定]
-namespace Config {
+namespace Const {
 
     inline constexpr auto GAME_VERSION = _T("ver.2026/12/10"); //「REFLECT LINE」のバージョン.
 

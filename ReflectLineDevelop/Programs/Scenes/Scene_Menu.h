@@ -2,7 +2,7 @@
    - Scene_Menu.h -
 */
 #pragma once
-#include "../Configs/Config_Main.h"
+#include "../Consts/Const_Main.h"
 
 //メニューシーン.
 class MenuScene final : public IScene

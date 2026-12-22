@@ -80,7 +80,7 @@ void MeteorManager::Init() {
 
 void MeteorManager::Reset() {
 
-	timer = Config::METEOR_SPAWN_SPAN;	//初期時間.
+	timer = Const::METEOR_SPAWN_SPAN;	//初期時間.
 	meteors.clear();					//隕石を全て消去.
 }
 
@@ -95,7 +95,7 @@ void MeteorManager::Update() {
 		SpawnMeteor(); //隕石生成.
 
 		//次に出現するまでの時間(徐々に短くなる)
-		timer = Config::METEOR_SPAWN_SPAN * gameData->spawnRate * gameData->spawnRate;
+		timer = Const::METEOR_SPAWN_SPAN * gameData->spawnRate * gameData->spawnRate;
 	}
 
 	//全隕石ループ.
@@ -142,7 +142,7 @@ void MeteorManager::BreakMeteor(DBL_XY pos, bool isScore, double scale) {
 		};
 
 		//いくつか出す.
-		for (int i = 0; i < Config::METEOR_BREAK_ANIM_CNT; i++) {
+		for (int i = 0; i < Const::METEOR_BREAK_ANIM_CNT; i++) {
 
 			ANGLE newDig = ANGLE(Calc::RandNum(0, 3599) / 10.0);		//飛ぶ方向抽選.
 			data.vec   = newDig.Vector();								//ベクトルに反映.

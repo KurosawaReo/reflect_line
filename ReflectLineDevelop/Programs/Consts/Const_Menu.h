@@ -1,11 +1,11 @@
 /*
-   - Config_Menu.h -
+   - Const_Menu.h -
 */
 #pragma once
-#include "../Configs/Config_Main.h"
+#include "Const_Main.h"
 
 //[İ’è]
-namespace Config {
+namespace Const {
 
 	//[ƒƒjƒ…[F]
 	namespace MenuColor {

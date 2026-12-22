@@ -176,7 +176,7 @@
     <ClInclude Include="Programs\BGManager.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Programs\Configs\Config_Title.h">
+    <ClInclude Include="Programs\Consts\Const_Title.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="Programs\EffectManager.h">
@@ -188,10 +188,10 @@
     <ClInclude Include="Programs\GameManager.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Programs\Configs\Config_BG2.h">
+    <ClInclude Include="Programs\Consts\Const_BG2.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Programs\Configs\Config_Main.h">
+    <ClInclude Include="Programs\Consts\Const_Main.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="Programs\ItemManager.h">
@@ -305,7 +305,7 @@
     <ClInclude Include="Programs\Scenes\Scene_Menu.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Programs\Configs\Config_Menu.h">
+    <ClInclude Include="Programs\Consts\Const_Menu.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="Programs\Scenes\Scene_Title.h">

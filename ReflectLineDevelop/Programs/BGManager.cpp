@@ -74,7 +74,7 @@ void BGManager::Draw() {
 	//スローモード経過時間.
 	const float refTime = gameMng->GetGameScene()->GetReflectModeTime();
 	//透明度の計算.
-	double modeAlpha = 0.5 - (refTime - (Config::REFLECT_MODE_TIME - 0.5)); //最初の0.5秒.
+	double modeAlpha = 0.5 - (refTime - (Const::REFLECT_MODE_TIME - 0.5)); //最初の0.5秒.
 	modeAlpha = Calc::AnimEase(EaseType::OutQuad, modeAlpha);				//0.0～1.0の範囲にする.
 
 	//描画(通常時)
@@ -124,8 +124,8 @@ void BGManager::Draw() {
 				//枠線.
 				Box box = { 
 					App::GetWindowRect().GetMid().ToDbl(), 
-					{ Config::WINDOW_WID * modeAlpha, Config::WINDOW_HEI * modeAlpha },
-					Config::COLOR_PLY_REFLECT, 1.0f
+					{ Const::WINDOW_WID * modeAlpha, Const::WINDOW_HEI * modeAlpha },
+					Const::COLOR_PLY_REFLECT, 1.0f
 				};
 				box.Draw(Anchor::Mid, false, true);
 			}

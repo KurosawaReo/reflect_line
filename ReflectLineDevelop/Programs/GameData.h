@@ -2,7 +2,7 @@
    - GameData.h -
 */
 #pragma once
-#include "Configs/Config_Main.h"
+#include "Consts/Const_Main.h"
 
 //ステージの種類.
 enum class StageType

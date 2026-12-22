@@ -6,7 +6,7 @@
 //依存関係.
 #include "../GameData.h"
 #include "../GameManager.h"
-#include "../Configs/Config_Menu.h"
+#include "../Consts/Const_Menu.h"
 #include "../BGManager.h"
 //参照.
 static GameData*    gameData;
@@ -81,9 +81,9 @@ void MenuScene::MenuCursor::Reset() {
 void MenuScene::MenuCursor::Update(double counter) {
 
 	//回転角度を速度に応じて進める.
-	cursorRotAngle += cursorRotSpeed * Config::MenuCursor::CURSOR_ROT_BASE * M_PI;
+	cursorRotAngle += cursorRotSpeed * Const::MenuCursor::CURSOR_ROT_BASE * M_PI;
 	//回転速度を標準速度(1.0)へ滑らかに戻す.
-	cursorRotSpeed += (1.0 - cursorRotSpeed) * Config::MenuCursor::CURSOR_ROT_RETURN;
+	cursorRotSpeed += (1.0 - cursorRotSpeed) * Const::MenuCursor::CURSOR_ROT_RETURN;
 	//カーソル裏表値.
 	cursorWave = sin(cursorRotAngle);
 	//装飾線の明滅.
@@ -130,7 +130,7 @@ void MenuScene::InitOptions() {
 			.movieKey = _T("menu_movie1"),
 			.onSelect = []() {
 				//エンドレスモードでゲーム開始.
-				StartGame(StageType::Endless, BGType::Space3D, gameMng->GetGameSceneBgm(), Config::BGM_VOLUME_ENDLESS);
+				StartGame(StageType::Endless, BGType::Space3D, gameMng->GetGameSceneBgm(), Const::BGM_VOLUME_ENDLESS);
 			}
 		},
 		//[1] チュートリアル.
@@ -148,7 +148,7 @@ void MenuScene::InitOptions() {
 			.movieKey = _T("menu_movie2"),
 			.onSelect = []() {
 				//チュートリアルモードでゲーム開始.
-				StartGame(StageType::Tutorial, BGType::Tile, _T("BGM_Tutorial"), Config::BGM_VOLUME_TUTORIAL);
+				StartGame(StageType::Tutorial, BGType::Tile, _T("BGM_Tutorial"), Const::BGM_VOLUME_TUTORIAL);
 			}
 		},
 		//[2] 設定.
@@ -304,9 +304,9 @@ void MenuScene::Draw() {
 void MenuScene::DrawBG() {
 	//裏を暗くする.
 	DrawMode::Exe(
-		DrawModeID::None, DrawBlendModeID::Alpha, Config::MenuLayout::BG_ALPHA,
+		DrawModeID::None, DrawBlendModeID::Alpha, Const::MenuLayout::BG_ALPHA,
 		[&]() {
-			Box box = { {0, 0}, App::GetWindowSize().ToDbl(), Config::MenuColor::BG_SHADE, 1.0f};
+			Box box = { {0, 0}, App::GetWindowSize().ToDbl(), Const::MenuColor::BG_SHADE, 1.0f};
 			box.Draw(Anchor::LU, true);
 		}
 	);
@@ -314,7 +314,7 @@ void MenuScene::DrawBG() {
 
 //[描画] トップテキスト.
 void MenuScene::DrawTopText() {
-	using namespace Config::MenuLayout;
+	using namespace Const::MenuLayout;
 
 	//三角形演出.
 	for (const auto& a : mCursor.arrow) {
@@ -322,7 +322,7 @@ void MenuScene::DrawTopText() {
 		const double inner = TITLE_ARROW_INNER + TITLE_ARROW_MOVE * a.move;
 		const double tip   = TITLE_ARROW_TIP   + TITLE_ARROW_MOVE * a.move;
 		const double h     = TITLE_ARROW_HALF_H;
-		const UINT   col   = Config::MenuColor::ACCENT;
+		const UINT   col   = Const::MenuColor::ACCENT;
 
 		DrawMode::Exe(
 			DrawModeID::None, DrawBlendModeID::Alpha, _int(255 * a.alpha),
@@ -344,13 +344,13 @@ void MenuScene::DrawTopText() {
 	}
 
 	//テキスト描画.
-	DrawStr str(_T("モード選択"), TITLE_POS.ToInt() + TEXT_OFFSET, Config::MenuColor::ACCENT);
+	DrawStr str(_T("モード選択"), TITLE_POS.ToInt() + TEXT_OFFSET, Const::MenuColor::ACCENT);
 	str.Draw(Anchor::Mid, fontLarge);
 }
 
 //[描画] 選択肢.
 void MenuScene::DrawOptions() {
-	using namespace Config::MenuLayout;
+	using namespace Const::MenuLayout;
 
 	//全選択肢ループ.
 	for (int i = 0; i < OptionCount(); i++) {
@@ -359,7 +359,7 @@ void MenuScene::DrawOptions() {
 		const int  offsetY  = MENU_SPACE * i;           //上からの配置位置.
 
 		//枠.
-		Box box = { MENU_POS + DBL_XY(0, offsetY), MENU_SIZE, Config::MenuColor::HIGHLIGHT, 1.0f };
+		Box box = { MENU_POS + DBL_XY(0, offsetY), MENU_SIZE, Const::MenuColor::HIGHLIGHT, 1.0f };
 		box.Draw(Anchor::Mid, false);
 
 		//テキストの位置.
@@ -376,7 +376,7 @@ void MenuScene::DrawOptions() {
 		}
 
 		//テキスト(選択中だけ色を変える)
-		DrawStr str(options[i].label, pos, isSelect ? Config::MenuColor::HIGHLIGHT : Config::MenuColor::TEXT_DIM);
+		DrawStr str(options[i].label, pos, isSelect ? Const::MenuColor::HIGHLIGHT : Const::MenuColor::TEXT_DIM);
 		DrawMode::Exe(
 			DrawModeID::None, DrawBlendModeID::Alpha, alpha,
 			[&]() {
@@ -388,7 +388,7 @@ void MenuScene::DrawOptions() {
 
 //[描画] カーソル.
 void MenuScene::DrawCursor() {
-	using namespace Config::MenuLayout;
+	using namespace Const::MenuLayout;
 
 	//基準座標(選択中の枠の左).
 	const DBL_XY base = MENU_POS + DBL_XY(-MENU_SIZE.x / 2 - CURSOR_GAP, MENU_SPACE * mCursor.cursorIdx);
@@ -403,13 +403,13 @@ void MenuScene::DrawCursor() {
 		{}, {}
 	};
 	//表か裏かで色を変える.
-	tri.color = (mCursor.cursorWave >= 0) ? Config::MenuColor::HIGHLIGHT : Config::MenuColor::CURSOR_BACK;
+	tri.color = (mCursor.cursorWave >= 0) ? Const::MenuColor::HIGHLIGHT : Const::MenuColor::CURSOR_BACK;
 	tri.Draw();
 }
 
 //[描画] サムネイル.
 void MenuScene::DrawThumbnail() {
-	using namespace Config::MenuLayout;
+	using namespace Const::MenuLayout;
 
 	if (auto i = GetPlayMovie()) {
 		//画像描画.
@@ -420,14 +420,14 @@ void MenuScene::DrawThumbnail() {
 			}
 		);
 		//枠線描画(画像にぴったり合うように).
-		Box box = { IMG_POS, mRect.imgSize, Config::MenuColor::ACCENT, 1.0f };
+		Box box = { IMG_POS, mRect.imgSize, Const::MenuColor::ACCENT, 1.0f };
 		box.Draw(Anchor::Mid, false);
 	}
 }
 
 //[描画] 装飾線.
 void MenuScene::DrawGuideLines() {
-	using namespace Config::MenuLayout;
+	using namespace Const::MenuLayout;
 
 	//画像の下端座標.
 	const int imgBottomY = (int)(IMG_POS.y + mRect.imgSize.y / 2);
@@ -442,7 +442,7 @@ void MenuScene::DrawGuideLines() {
 				Line line = {
 					MENU_POS + DBL_XY(MENU_SIZE.x / 2, 0),                   //始点.
 					DBL_XY(IMG_POS.x - mRect.imgSize.x / 2, MENU_POS.y),     //終点.
-					Config::MenuColor::ACCENT, LINE_THICK
+					Const::MenuColor::ACCENT, LINE_THICK
 				};
 				//選択してる所にずらす.
 				line.stPos.y += MENU_SPACE * mCursor.cursorIdx;
@@ -454,7 +454,7 @@ void MenuScene::DrawGuideLines() {
 				Line line = {
 					DBL_XY(IMG_POS.x - LINE_SIDE, imgBottomY),               //始点.
 					DBL_XY(IMG_POS.x - LINE_SIDE, mRect.descPos.y),          //終点.
-					Config::MenuColor::ACCENT, LINE_THICK
+					Const::MenuColor::ACCENT, LINE_THICK
 				};
 				line.Draw(false);         //左の線.
 				line.stPos.x += LINE_SIDE * 2;
@@ -477,18 +477,18 @@ void MenuScene::DrawPanelDescMode() {
 
 //[描画] 見出し付きパネル(枠 + 見出し + 本文)
 void MenuScene::DrawPanel(MY_STRING title, INT_XY pos, INT_XY size, const vector<MY_STRING>& lines) {
-	using namespace Config::MenuLayout;
+	using namespace Const::MenuLayout;
 
 	//枠線.
-	Box box = { pos.ToDbl(), size.ToDbl(), Config::MenuColor::ACCENT, 1.0f };
+	Box box = { pos.ToDbl(), size.ToDbl(), Const::MenuColor::ACCENT, 1.0f };
 	box.Draw(Anchor::LU, false);
 
 	//見出し.
-	DrawStr head(title, pos + HEADING_OFFSET, Config::MenuColor::ACCENT);
+	DrawStr head(title, pos + HEADING_OFFSET, Const::MenuColor::ACCENT);
 	head.Draw(Anchor::LD, fontSmall);
 
 	//本文(1行ずつ表示)
-	DrawStr str(_T(""), pos + LORE_INNER, Config::MenuColor::TEXT_DIM);
+	DrawStr str(_T(""), pos + LORE_INNER, Const::MenuColor::TEXT_DIM);
 	for (const auto& line : lines) {
 		str.text = line;
 		str.Draw(Anchor::LU, fontSmall);
@@ -498,7 +498,7 @@ void MenuScene::DrawPanel(MY_STRING title, INT_XY pos, INT_XY size, const vector
 
 //共有するレイアウト値を計算.
 void MenuScene::CalcMenuRect() {
-	using namespace Config::MenuLayout;
+	using namespace Const::MenuLayout;
 
 	//サムネ枠のサイズ(動画がなければ0).
 	mRect.imgSize = DBL_XY(0, 0);
@@ -509,7 +509,7 @@ void MenuScene::CalcMenuRect() {
 	//[説明文パネル] サムネの幅に合わせる.
 	const int descWid = _int_r(mRect.imgSize.x);
 	mRect.descSize = INT_XY(descWid, PANEL_HEIGHT);
-	mRect.descPos  = INT_XY(_int_r(IMG_POS.x - descWid / 2), Config::WINDOW_HEI - PANEL_MARGIN_BOTTOM - PANEL_HEIGHT);
+	mRect.descPos  = INT_XY(_int_r(IMG_POS.x - descWid / 2), Const::WINDOW_HEI - PANEL_MARGIN_BOTTOM - PANEL_HEIGHT);
 
 	//[操作パネル] 説明文パネルと同じ高さ・同じ縦位置.
 	mRect.infoSize = INT_XY(INFO_WIDTH, PANEL_HEIGHT);
@@ -522,7 +522,7 @@ void MenuScene::OnCursorMove() {
 	isBlink = true;  //点滅させる.
 	tmBlink.Start(); //点滅時間計測.
 
-	mCursor.SetCursorRotSpeed(Config::MenuCursor::CURSOR_ROT_MOVE);
+	mCursor.SetCursorRotSpeed(Const::MenuCursor::CURSOR_ROT_MOVE);
 
 	//レイアウトの計算.
 	CalcMenuRect();

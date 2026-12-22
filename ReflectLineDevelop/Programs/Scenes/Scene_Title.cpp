@@ -6,7 +6,7 @@
 //依存関係.
 #include "../GameManager.h"
 #include "../GameData.h"
-#include "../Configs/Config_Title.h"
+#include "../Consts/Const_Title.h"
 #include "../Obstacles/Obst_MeteorManager.h"
 #include "../BGManager.h"
 //参照.
@@ -26,10 +26,10 @@ static double Ease(double now, double start, double dur) {
 //枠付きラベルを描画.
 //(次のラベルの位置計算用に文字サイズを返す)
 static DBL_XY DrawFrameLabel(const MY_STRING& text, INT_XY pos, int font) {
-	using namespace Config::TitleLayout;
+	using namespace Const::TitleLayout;
 
 	//文字.
-	DrawStr str(text, pos, Config::TitleColor::LABEL_TEXT);
+	DrawStr str(text, pos, Const::TitleColor::LABEL_TEXT);
 	str.Draw(Anchor::LD, font);
 	const DBL_XY size = GetTextSize(text, font).ToDbl();
 
@@ -38,10 +38,10 @@ static DBL_XY DrawFrameLabel(const MY_STRING& text, INT_XY pos, int font) {
 	const double m = LABEL_MARGIN;
 
 	GradLine line;
-	line.AddPoint(p + DBL_XY(-m,         +m),          Config::TitleColor::LABEL_GRAD_B);
-	line.AddPoint(p + DBL_XY(size.x + m, +m),          Config::TitleColor::LABEL_GRAD_B);
-	line.AddPoint(p + DBL_XY(size.x + m, -size.y - m), Config::TitleColor::LABEL_GRAD_A);
-	line.AddPoint(p + DBL_XY(-m,         -size.y - m), Config::TitleColor::LABEL_GRAD_A);
+	line.AddPoint(p + DBL_XY(-m,         +m),          Const::TitleColor::LABEL_GRAD_B);
+	line.AddPoint(p + DBL_XY(size.x + m, +m),          Const::TitleColor::LABEL_GRAD_B);
+	line.AddPoint(p + DBL_XY(size.x + m, -size.y - m), Const::TitleColor::LABEL_GRAD_A);
+	line.AddPoint(p + DBL_XY(-m,         -size.y - m), Const::TitleColor::LABEL_GRAD_A);
 	line.Draw(true);
 
 	return size;
@@ -125,8 +125,8 @@ void TitleScene::Update() {
 	}
 
 	//破片演出(一度だけ).
-	if (!isBreakDone && timer.GetPassTime() >= Config::TitleTime::BREAK_START) {
-		meteorMng->BreakMeteor(Config::TitleLayout::BREAK_POS, false, Config::TitleLayout::BREAK_SCALE);
+	if (!isBreakDone && timer.GetPassTime() >= Const::TitleTime::BREAK_START) {
+		meteorMng->BreakMeteor(Const::TitleLayout::BREAK_POS, false, Const::TitleLayout::BREAK_SCALE);
 		isBreakDone = true;
 	}
 }
@@ -141,18 +141,18 @@ void TitleScene::Draw() {
 
 //[描画] 左下のラベル2つ.
 void TitleScene::DrawLabels() {
-	using namespace Config::TitleLayout;
+	using namespace Const::TitleLayout;
 
 	//バージョン.
-	const DBL_XY verSize = DrawFrameLabel(Config::GAME_VERSION, LABEL_POS, fontSmall);
+	const DBL_XY verSize = DrawFrameLabel(Const::GAME_VERSION, LABEL_POS, fontSmall);
 	//操作版(バージョンの右隣).
 	DrawFrameLabel(GetInputModeLabel(), { _int(verSize.x + LABEL_NEXT_OFFSET), LABEL_POS.y }, fontSmall);
 }
 
 //[描画] タイトルロゴ.
 void TitleScene::DrawLogo() {
-	using namespace Config::TitleTime;
-	using namespace Config::TitleLayout;
+	using namespace Const::TitleTime;
+	using namespace Const::TitleLayout;
 
 	const double t = timer.GetPassTime();
 
@@ -178,8 +178,8 @@ void TitleScene::DrawLogo() {
 
 //[描画] ベストスコア.
 void TitleScene::DrawBestScore() {
-	using namespace Config::TitleTime;
-	using namespace Config::TitleLayout;
+	using namespace Const::TitleTime;
+	using namespace Const::TitleLayout;
 
 	const double t = timer.GetPassTime();
 
@@ -192,7 +192,7 @@ void TitleScene::DrawBestScore() {
 
 	//テキスト.
 	const MY_STRING text = Format::StrFormat(_T("BEST SCORE: %d"), gameData->bestScore);
-	DrawStr str(text, { CENTER_X, SCORE_Y + SCORE_TEXT_OFFSET_Y }, Config::COLOR_BEST_SCORE);
+	DrawStr str(text, { CENTER_X, SCORE_Y + SCORE_TEXT_OFFSET_Y }, Const::COLOR_BEST_SCORE);
 
 	//描画(スコア)
 	DrawMode::Exe(
@@ -212,8 +212,8 @@ void TitleScene::DrawBestScore() {
 
 //[描画] Pushテキスト.
 void TitleScene::DrawPushText() {
-	using namespace Config::TitleTime;
-	using namespace Config::TitleLayout;
+	using namespace Const::TitleTime;
+	using namespace Const::TitleLayout;
 
 	const double t = timer.GetPassTime();
 
@@ -224,7 +224,7 @@ void TitleScene::DrawPushText() {
 	const double blink = Calc::AnimWave(WaveType::CosLoop, t - PUSH_START);
 
 	//テキスト描画.
-	DrawStr str(GetPushText(), { CENTER_X, PUSH_Y }, Config::TitleColor::PUSH_TEXT);
+	DrawStr str(GetPushText(), { CENTER_X, PUSH_Y }, Const::TitleColor::PUSH_TEXT);
 	DrawMode::Exe(
 		DrawModeID::None, DrawBlendModeID::Alpha, _int(255 * blink),
 		[&]() { str.Draw(Anchor::Mid, fontPush); }

@@ -36,13 +36,13 @@ using namespace Calc; //計算機能を使用.
 void GameManager::Init() {
 
 	//参照取得.
-	gameData	= ManagerInsts::Get<GameData>();
-	bg			= ManagerInsts::Get<BGManager>();
-	uiMng		= ManagerInsts::Get<UIManager>();
-	tutorialMode	= ManagerInsts::Get<TutorialMode>();
-	soundMng	= ManagerInsts::Get<SoundMng>();
-	inputMng	= ManagerInsts::Get<InputMng>();
-	sceneMng	= ManagerInsts::Get<SceneMng>();
+	gameData	 = ManagerInsts::Get<GameData>();
+	bg			 = ManagerInsts::Get<BGManager>();
+	uiMng		 = ManagerInsts::Get<UIManager>();
+	tutorialMode = ManagerInsts::Get<TutorialMode>();
+	soundMng	 = ManagerInsts::Get<SoundMng>();
+	inputMng	 = ManagerInsts::Get<InputMng>();
+	sceneMng	 = ManagerInsts::Get<SceneMng>();
 
 	srand((unsigned)time(NULL)); //乱数初期化.
 
@@ -148,7 +148,7 @@ void GameManager::Init() {
 		//コントローラー操作.
 		inputMng->AddAction(_T("GameNext"),		PadXboxID::A);
 		inputMng->AddAction(_T("GamePause"),	PadXboxID::X);
-		inputMng->AddAction(_T("PlayerDash"),	PadXboxID::B);
+		inputMng->AddAction(_T("PlayerDash"),	PadXboxID::B);	
 		inputMng->AddAction(_T("GameQuit"),		PadXboxID::Menu);
 		inputMng->AddAction(_T("MenuUp"),		PadXboxID::Up);
 		inputMng->AddAction(_T("MenuDown"),		PadXboxID::Down);
@@ -181,7 +181,7 @@ void GameManager::Init() {
 	//[score.data]
 	File file;
 	//ファイルがあれば開く.
-	if (file.Open(Config::FILE_DATA_SCORE, FileOpenMode::Read)) {
+	if (file.Open(Const::FILE_DATA_SCORE, FileOpenMode::Read)) {
 		gameData->bestScore = file.ReadInt();		//数字を読み込んで登録.
 		uiMng->SetBestScore(gameData->bestScore);	//ベストスコア反映.
 	}
@@ -209,7 +209,7 @@ void GameManager::Reset() {
 #if !defined BGM_NONE
 	//メニューBGMを流す.
 	if (auto i = soundMng->Get(_T("BGM_Menu"))) {
-		i->Play(true, Config::BGM_VOLUME_MENU);
+		i->Play(true, Const::BGM_VOLUME_MENU);
 	}
 #endif
 
@@ -247,7 +247,7 @@ void GameManager::Update() {
 	}
 
 	//特定の操作でゲーム終了
-	if (inputMng->IsPushActionTime(_T("GameQuit")) >= Config::FPS * 1) {
+	if (inputMng->IsPushActionTime(_T("GameQuit")) >= Const::FPS * 1) {
 		App::Quit(); //ボタン長押しで終了.
 	}
 	else if (inputMng->IsPushKey(KeyID::Esc)) {
@@ -332,7 +332,7 @@ void GameManager::GameOver() {
 
 					File file;
 					//ファイルを開く.
-					if (file.Open(Config::FILE_DATA_SCORE, FileOpenMode::Write)) {
+					if (file.Open(Const::FILE_DATA_SCORE, FileOpenMode::Write)) {
 						file.WriteInt(finalScore);			//スコアを保存.
 						gameData->bestScore = finalScore;	//スコア更新.
 						endScene.SignBestScore();			//ハイスコアのサイン送信.
@@ -378,9 +378,9 @@ void GameManager::ReflectModeStart() {
 void GameManager::SlowModeStart() {
 
 	//速度倍率を遅くする.
-	gameData->speedRate = Config::SLOW_MODE_SPEED;
+	gameData->speedRate = Const::SLOW_MODE_SPEED;
 	//一定時間スローにする.
-	gameData->slowBufCntr = Config::SLOW_MODE_BUF_F;
+	gameData->slowBufCntr = Const::SLOW_MODE_BUF_F;
 }
 
 //オブジェクト停止.
@@ -494,7 +494,7 @@ void GameManager::WritePlayLog(StageType stage) {
 
 	//ファイルを開く.
 	File file;
-	if (file.Open(Config::FILE_DATA_PLAYLOG, FileOpenMode::Out | FileOpenMode::App)) {
+	if (file.Open(Const::FILE_DATA_PLAYLOG, FileOpenMode::Out | FileOpenMode::App)) {
 		//ファイルへ追記.
 		file.WriteString(dateStr);
 	}
