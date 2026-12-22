@@ -76,6 +76,24 @@ namespace KR
 		return DxLib::GetColor(color.r, color.g, color.b); 
 	}
 
+	/*
+	   線形補間。
+	   rateは進行度で、0ならfrom、1ならtoになる。
+	*/
+	MY_COLOR MY_COLOR::Lerp(const MY_COLOR& from, const MY_COLOR& to, double rate) {
+
+		//1要素分の補間.
+		const auto lerp = [](int start, int end, double rate) {
+			return _int_r(start + (end - start) * rate);
+		};
+		return {
+			lerp(from.color.r, to.color.r, rate), //R
+			lerp(from.color.g, to.color.g, rate), //G
+			lerp(from.color.b, to.color.b, rate), //B
+			lerp(from.color.a, to.color.a, rate)  //A(透明度)
+		};
+	}
+
 	//代入演算子.
 	void MY_COLOR::operator=(const COLOR_U8& rgba) {
 		color = rgba; //そのまま.

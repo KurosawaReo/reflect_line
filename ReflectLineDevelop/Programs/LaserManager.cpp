@@ -64,8 +64,8 @@ void LaserManager::Draw() {
 	for (const LaserLineData& i : line) 
 	{
 		//時間経過で徐々に薄くする.
-		int color = _int_r(255 * (1 - i.counter / Const::LASER_LINE_DEL_TIME));
-		color = max(color, 0); //最低値を0にする.
+		int anim = _int_r(255 * (1 - i.counter / Const::LASER_LINE_DEL_TIME));
+		anim = max(anim, 0); //最低値を0にする.
 
 		//軌跡の線設定.
 		Line tmpLine = { i.pos1, i.pos2, 0x000000, 2.0f };
@@ -75,18 +75,18 @@ void LaserManager::Draw() {
 			case LaserType::Normal:
 			case LaserType::Straight:
 			case LaserType::Falling:
-				tmpLine.color = Const::ColorLaserNormal(color); //通常カラー.
+				tmpLine.color = Const::ColorLaserNormal(anim); //通常カラー.
 				break;
 			case LaserType::Reflect:
 			case LaserType::SuperReflect:
-				tmpLine.color = Const::ColorLaserReflect(color); //反射カラー.
+				tmpLine.color = Const::ColorLaserReflect(anim); //反射カラー.
 				break;
 
 			default: assert(FALSE); break;
 		}
 		//加算合成モードで軌跡を描画(発光エフェクト)
 		DrawMode::Exe(
-			DrawModeID::None, DrawBlendModeID::Add, color,
+			DrawModeID::None, DrawBlendModeID::Add, anim,
 			[&]() {
 				tmpLine.Draw(true);
 			}

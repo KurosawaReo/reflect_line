@@ -1,6 +1,6 @@
 /*
    - KR_Global.h - (DxLib)
-   ver.2026/12/10
+   ver.2026/12/22
 
    KrLib全体で使う汎用プログラム。
 */
@@ -102,6 +102,9 @@ namespace KR
 		//get.
 		COLOR_U8 GetColorU8()   const;
 		UINT     GetColorCode() const;
+
+		//線形補間.
+		static MY_COLOR Lerp(const MY_COLOR& from, const MY_COLOR& to, double rate = 0);
 
 		//代入演算子.
 		void operator=(const COLOR_U8& rgba);

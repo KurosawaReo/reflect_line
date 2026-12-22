@@ -209,16 +209,39 @@ namespace Const {
     inline constexpr UINT COLOR_TIME       = 0x80FF9C;
 
     //[カラー計算]
-    inline UINT ColorLaserNormal(int color) {
-        return GetColor(50, color, 255);
+    //通常レーザーの色.
+    inline MY_COLOR ColorLaserNormal(int anim) {
+
+        const MY_COLOR from{ 50,   0, 255 }; //開始色(anim = 0).
+        const MY_COLOR to  { 50, 255, 255 }; //終了色(anim = 255).
+
+        return MY_COLOR::Lerp(from, to, anim / 255.0);
     }
 
-    inline UINT ColorLaserReflect(int color) {
-        return GetColor(color / 2 + 128, 0, 255);
+    //反射レーザーの色.
+    inline MY_COLOR ColorLaserReflect(int anim) {
+
+        const MY_COLOR from{ 128, 0, 255 }; //開始色(anim = 0).
+        const MY_COLOR to  { 255, 0, 255 }; //終了色(anim = 255).
+
+        return MY_COLOR::Lerp(from, to, anim / 255.0);
     }
 
-    inline UINT ColorMeteor(const DBL_XY& pos) {
+    //隕石の色.
+    inline MY_COLOR ColorMeteor(const DBL_XY& pos) {
         const double wave = Calc::AnimWave(WaveType::CosLoop, pos.x / 250);
-        return GetColor(0, _int_r(100 + 155 * wave), 255);
+
+        const MY_COLOR from{ 0, 100, 255 }; //開始色.
+        const MY_COLOR to  { 0, 255, 255 }; //終了色.
+
+        return MY_COLOR::Lerp(from, to, wave);
+    }
+    //プレイヤーの残像の色(ダッシュ反射時)
+    inline MY_COLOR ColorPlyAftRefDash(double anim) {
+
+        const MY_COLOR from{ 80, 255,   0, 255 }; //開始色.
+        const MY_COLOR to  {  0,   0, 255,   0 }; //終了色.
+
+        return MY_COLOR::Lerp(from, to, anim);
     }
 }

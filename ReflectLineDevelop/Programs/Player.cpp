@@ -231,17 +231,15 @@ void Player::DrawAfter()
 		if (hit.pos.x != after[i].pos.x || hit.pos.y != after[i].pos.y) {
 
 			//アニメーション値.
-			const double anim1 = _dbl(i) / Const::PLAYER_AFT_IMG_NUM;
-			const double anim2 = Calc::AnimEase(EaseType::OutQuad, anim1); //遅めに変化する版.
+			const double anim = _dbl(i) / Const::PLAYER_AFT_IMG_NUM;
 
 			//描画.
 			DrawMode::Exe(
-				DrawModeID::None, DrawBlendModeID::Alpha, _int(255 * (1 - anim1)),
+				DrawModeID::None, DrawBlendModeID::Alpha, _int(255 * (1 - anim)),
 				[&]() {
-
 					//ダッシュエフェクト.
 					if (after[i].isDash) {
-						DrawAfterDash(i, anim1, anim2);
+						DrawAfterDash(i, anim);
 					}
 					//通常エフェクト.
 					else {
@@ -275,12 +273,13 @@ void Player::DrawAfterNor(int idx) {
 }
 
 //残像描画(ダッシュ時)
-void Player::DrawAfterDash(int idx, double anim1, double anim2) {
+void Player::DrawAfterDash(int idx, double anim) {
 
 	//三角形データ.
-	DBL_XY   pos1 = after[idx].pos + ANGLE(after[idx].ang     ).Vector() * (30 * (1 - anim1));
-	DBL_XY   pos2 = after[idx].pos + ANGLE(after[idx].ang + 90).Vector() * (20 * (1 - anim1));
-	DBL_XY   pos3 = after[idx].pos + ANGLE(after[idx].ang - 90).Vector() * (20 * (1 - anim1));
+	const DBL_XY pos1 = after[idx].pos + ANGLE(after[idx].ang     ).Vector() * (30 * (1 - anim));
+	const DBL_XY pos2 = after[idx].pos + ANGLE(after[idx].ang + 90).Vector() * (20 * (1 - anim));
+	const DBL_XY pos3 = after[idx].pos + ANGLE(after[idx].ang - 90).Vector() * (20 * (1 - anim));
+
 	GradLine line;
 	
 	//モード別.
@@ -290,9 +289,9 @@ void Player::DrawAfterDash(int idx, double anim1, double anim2) {
 		case PlayerMode::ItemReflectSuper:
 		{
 			//三角形のグラデーション線を作成.
-			line.AddPoint(pos2, { 255,   0, 255, _int_r(255 * (1 - anim1)) });
-			line.AddPoint(pos1, { 100,   0, 100, _int_r(255 * (1 - anim1)) });
-			line.AddPoint(pos3, { 255,   0, 255, _int_r(255 * (1 - anim1)) });
+			line.AddPoint(pos2, { 255,   0, 255, _int_r(255 * (1 - anim)) });
+			line.AddPoint(pos1, { 100,   0, 100, _int_r(255 * (1 - anim)) });
+			line.AddPoint(pos3, { 255,   0, 255, _int_r(255 * (1 - anim)) });
 		}
 		break;
 
@@ -303,12 +302,7 @@ void Player::DrawAfterDash(int idx, double anim1, double anim2) {
 			if (isDashRefEffect) {
 
 				//色の変化.
-				MY_COLOR color = {
-					_int_r(80 * (1 - anim2)),	//R
-					_int_r(255 - 200 * anim2),	//G
-					_int_r(255 * anim2),		//B
-					_int_r(255 * (1 - anim1))   //A(透明度)
-				};
+				MY_COLOR color = Const::ColorPlyAftRefDash(anim);
 				//三角形のグラデーション線を作成.
 				line.AddPoint(pos2, color);
 				line.AddPoint(pos1, color);
@@ -317,9 +311,9 @@ void Player::DrawAfterDash(int idx, double anim1, double anim2) {
 			//してなければ通常カラー.
 			else {
 				//三角形のグラデーション線を作成.
-				line.AddPoint(pos2, { 255, 255, 255, _int_r(255 * (1 - anim1)) });
-				line.AddPoint(pos1, { 100, 100, 100, _int_r(255 * (1 - anim1)) });
-				line.AddPoint(pos3, { 255, 255, 255, _int_r(255 * (1 - anim1)) });
+				line.AddPoint(pos2, { 255, 255, 255, _int_r(255 * (1 - anim)) });
+				line.AddPoint(pos1, { 100, 100, 100, _int_r(255 * (1 - anim)) });
+				line.AddPoint(pos3, { 255, 255, 255, _int_r(255 * (1 - anim)) });
 			}
 		}
 		break;

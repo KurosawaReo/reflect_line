@@ -69,10 +69,10 @@ private:
 	void UpdateDash   ();	//ダッシュ更新.
 	void UpdateAfter  ();	//残像更新.
 	//Draw系.
-	void DrawAfter    ();									 //残像描画.
-	void DrawAfterNor (int idx);						  	 //残像描画(通常時)
-	void DrawAfterDash(int idx, double anim1, double anim2); //残像描画(ダッシュ時)
-	void DrawPlayer   ();									 //本体描画.
+	void DrawAfter    ();					  //残像描画.
+	void DrawAfterNor (int idx);			  //残像描画(通常時)
+	void DrawAfterDash(int idx, double anim); //残像描画(ダッシュ時)
+	void DrawPlayer   ();					  //本体描画.
 
 public:
 	//コンストラクタ.
