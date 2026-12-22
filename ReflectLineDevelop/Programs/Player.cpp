@@ -1,62 +1,55 @@
-/*
+ï»¿/*
    - Player.cpp -
-   ƒvƒŒƒCƒ„[ŠÇ—.
+   ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ç®¡ç†.
 */
 #include "Player.h"
 
-//ˆË‘¶ŠÖŒW.
+//ä¾å­˜é–¢ä¿‚.
 #include "GameData.h"
 #include "GameManager.h"
 #include "LaserManager.h"
 #include "Obstacles/Obst_NormalLaser.h"
 #include "Modes/Mode_Tutorial.h"
-//QÆ.
+//å‚ç…§.
 static GameData*      gameData;
 static GameManager*   gameMng;
 static EffectManager* effectMng;
-static TutorialMode* tutorialMode;
-//QÆ(KRƒ‰ƒCƒuƒ‰ƒŠ)
+static TutorialMode*  tutorialMode;
+//å‚ç…§(KRãƒ©ã‚¤ãƒ–ãƒ©ãƒª)
 static SoundMng*      soundMng;
 static InputMng*      inputMng;
 
-// ¥*--=<[ Player ]>=--*¥ //
+// â–¼*--=<[ Player ]>=--*â–¼ //
 
-//ˆÚ“®‚µ‚½‚©.
+//ç§»å‹•ã—ãŸã‹.
 bool Player::IsMoved() const {
-	//ˆÚ“®‹——£‚ª0‚æ‚è‘å‚«‚¯‚ê‚Îtrue.
+	//ç§»å‹•è·é›¢ãŒ0ã‚ˆã‚Šå¤§ãã‘ã‚Œã°true.
 	return Calc::Dist(hit.pos, after[1].pos) > 0;
 }
 
-//ƒ_ƒbƒVƒ…”½Ë‰Â”\‚©.
-bool Player::IsDashReflect() const {
-	//Œp‘±ŠÔ“à‚Å‚ ‚ê‚Î.
-	if (dashTimer > Const::PLAYER_DASH_DURATION - Const::PLAYER_DASH_REFLECT_TIME) {
-		return true; //‰Â”\.
-	}
-	return false; //•s‰Â”\.
-}
-
-//‰Šú‰»(ˆê‰ñ‚Ì‚İs‚¤)
+//åˆæœŸåŒ–(ä¸€å›ã®ã¿è¡Œã†)
 void Player::Init()
 {
-	//QÆæ“¾.
+	//å‚ç…§å–å¾—.
 	gameData     = ManagerInsts::Get<GameData>();
 	gameMng      = ManagerInsts::Get<GameManager>();
 	effectMng    = ManagerInsts::Get<EffectManager>();
 	tutorialMode = ManagerInsts::Get<TutorialMode>();
 	soundMng     = ManagerInsts::Get<SoundMng>();
 	inputMng     = ManagerInsts::Get<InputMng>();
-	//‰æ‘œæ“¾.
-	grPlayerRefBarrier = GraphMng::Get(_T("player_ref_barrier"));
-	grPlayerRefLight   = GraphMng::Get(_T("player_ref_light"));
-	grPlayerRef        = GraphMng::Get(_T("player_ref"));
-	grPlayerNorLight   = GraphMng::Get(_T("player_nor_light"));
+	//ç”»åƒå–å¾—.
 	grPlayerNor        = GraphMng::Get(_T("player_nor"));
+	grPlayerRef        = GraphMng::Get(_T("player_ref"));
+	grPlayerGlass      = GraphMng::Get(_T("player_glass"));
+	grPlayerNorLight   = GraphMng::Get(_T("player_nor_light"));
+	grPlayerRefLight   = GraphMng::Get(_T("player_ref_light"));
+	grPlayerGlassLight = GraphMng::Get(_T("player_glass_light"));
+	grPlayerRefBarrier = GraphMng::Get(_T("player_ref_barrier"));
 
 	isDebug = false;
 }
 
-//ƒŠƒZƒbƒg(‰½‰ñ‚Å‚às‚¤)
+//ãƒªã‚»ãƒƒãƒˆ(ä½•å›ã§ã‚‚è¡Œã†)
 void Player::Reset()
 {
 	hit       = { App::GetWindowRect().GetMid().ToDbl() + DBL_XY(0, 200), Const::PLAYER_SIZE, {}, {}};
@@ -64,123 +57,134 @@ void Player::Reset()
 	afterCntr = 1;
 	active    = true;
 
-	//‰Šú‘¬“x.
+	//åˆæœŸé€Ÿåº¦.
 	velocity = {0,0};
-	//ÅŒã‚ÌˆÚ“®•ûŒü(ã•ûŒü‚É‚µ‚Ä‚¨‚­)
+	//æœ€å¾Œã®ç§»å‹•æ–¹å‘(ä¸Šæ–¹å‘ã«ã—ã¦ãŠã)
 	lastInputVec = {0, -1};
 
-	// ƒ_ƒbƒVƒ…ŠÖ˜A‚Ì‰Šú‰».
-	dashTimer    = 0;
-	dashCooldown = 0;
+	// ãƒ€ãƒƒã‚·ãƒ¥é–¢é€£ã®åˆæœŸåŒ–.
+	tmDash    = 0;
+	tmDashCooldown = 0;
 
-	//ƒ_ƒbƒVƒ…ŠÖŒW.
+	//ãƒ€ãƒƒã‚·ãƒ¥é–¢ä¿‚.
 	dashEndEffectTimer = 0;
+	//åå°„æˆåŠŸç”»åƒ.
+	tmRefEffect = 0;
 
-	//ƒtƒ‰ƒOƒŠƒZƒbƒg.
-	isDashing       = false;
-	isDashRefEffect = false;
-	isDashEndEffect = false;
+	//ãƒ•ãƒ©ã‚°ãƒªã‚»ãƒƒãƒˆ.
+	isDash        = false;
+	isDashReflect = false;
 
-	//c‘œ”z—ñ‚ÌƒŠƒZƒbƒg.
+	//æ®‹åƒé…åˆ—ã®ãƒªã‚»ãƒƒãƒˆ.
 	for (int i = 0; i < _countof(after); i++) {
-		after[i].pos      = hit.pos; //‰ŠúˆÊ’u‚Æ“¯‚¶.
+		after[i].pos      = hit.pos; //åˆæœŸä½ç½®ã¨åŒã˜.
 		after[i].isActive = false;
 	}
 }
 
-//XV.
+//æ›´æ–°.
 void Player::Update()
 {
-#if defined _DEBUG //Release‚Å‚Í“ü‚ê‚È‚¢.
-	//–³“Gƒ‚[ƒh.
+#if defined _DEBUG //Releaseã§ã¯å…¥ã‚Œãªã„.
+	//ç„¡æ•µãƒ¢ãƒ¼ãƒ‰.
 	if (inputMng->IsPushKeyTime(KeyID::M) == 1) {
 		isDebug = !isDebug;
 	}
 #endif
 
-	//—LŒø‚È‚ç.
+	//æœ‰åŠ¹ãªã‚‰.
 	if (active) {
 
-		//‰æ‘œ‰ñ“].
+		//ç”»åƒå›è»¢.
 		imgRot += (1.0 + velocity.Dist()*0.5) * gameData->speedRate;
 
-		UpdateMove();  //ƒvƒŒƒCƒ„[ˆÚ“®.
-		UpdateDash();  //ƒ_ƒbƒVƒ…XV.
-		UpdateAfter(); //c‘œXV.
+		UpdateMove();  //ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ç§»å‹•.
+		UpdateDash();  //ãƒ€ãƒƒã‚·ãƒ¥æ›´æ–°.
+		UpdateAfter(); //æ®‹åƒæ›´æ–°.
 	}
 }
 
-//•`‰æ.
+//æç”».
 void Player::Draw()
 {
-#if defined _DEBUG //Release‚Å‚Í“ü‚ê‚È‚¢.
-	//–³“Gƒ‚[ƒh•\¦.
+#if defined _DEBUG //Releaseã§ã¯å…¥ã‚Œãªã„.
+	//ç„¡æ•µãƒ¢ãƒ¼ãƒ‰è¡¨ç¤º.
 	if (isDebug) {
-		DrawStr str(_T("[Debug] –³“Gƒ‚[ƒh"), {Const::WINDOW_WID/2, Const::WINDOW_HEI/2+300}, Const::COLOR_PLY_DEBUG);
+		DrawStr str(_T("[Debug] ç„¡æ•µãƒ¢ãƒ¼ãƒ‰"), {Const::WINDOW_WID/2, Const::WINDOW_HEI/2+300}, Const::COLOR_PLY_DEBUG);
 		str.Draw(Anchor::Mid, gameData->fonts.at("jp-size3").GetFont());
 	}
 #endif
 
-	//—LŒø‚È‚ç.
+	//æœ‰åŠ¹ãªã‚‰.
 	if (active) {
-		//c‘œ•`‰æ.
+		//æ®‹åƒæç”».
 		DrawAfter();
-		//–{‘Ì•`‰æ.
+		//æœ¬ä½“æç”».
 		DrawPlayer();
 	}
 }
 
-//ƒ_ƒbƒVƒ…ˆ—.
+//ãƒ€ãƒƒã‚·ãƒ¥å‡¦ç†.
 void Player::UpdateDash()
 {
-	//ƒ_ƒbƒVƒ…ƒN[ƒ‹ƒ_ƒEƒ“Œ¸­.
-	if (dashCooldown > 0){
-		dashCooldown -= 1 * gameData->speedRate;
+	//ãƒ€ãƒƒã‚·ãƒ¥ã‚¯ãƒ¼ãƒ«ãƒ€ã‚¦ãƒ³æ¸›å°‘.
+	if (tmDashCooldown > 0){
+		tmDashCooldown -= 1 * gameData->speedRate;
+	}
+	//åå°„æˆåŠŸç”»åƒã®æ™‚é–“æ¸›å°‘.
+	if (tmRefEffect > 0){
+		tmRefEffect -= 1 * gameData->speedRate;
 	}
 
-	//ƒ_ƒbƒVƒ…’†‚È‚ç.
-	if (isDashing)
+	//ãƒ€ãƒƒã‚·ãƒ¥ä¸­ãªã‚‰.
+	if (isDash)
 	{
-		dashTimer -= 1 * gameData->speedRate;
+		//ã‚¿ã‚¤ãƒãƒ¼æ¸›å°‘.
+		tmDash -= 1 * gameData->speedRate;
+		tmDashReflect -= 1 * gameData->speedRate;
 
-		//ƒ_ƒbƒVƒ…”½ËI—¹.
-		if (!IsDashReflect())
-		{
-			if (mode == PlayerMode::DashReflect)
-			{
+		//ãƒ€ãƒƒã‚·ãƒ¥æ™‚é–“åˆ‡ã‚Œ.
+		if (tmDash <= 0) {
+			isDash = false; //ãƒ€ãƒƒã‚·ãƒ¥çµ‚äº†.
+		}
+		//ãƒ€ãƒƒã‚·ãƒ¥åå°„æ™‚é–“åˆ‡ã‚Œ.
+		if (tmDashReflect <= 0) {
+
+			isDashReflect = false; //ãƒ€ãƒƒã‚·ãƒ¥åå°„çµ‚äº†.
+
+			if (mode == PlayerMode::DashReflect) {
 				mode = PlayerMode::Normal;
 			}
 		}
-		//ƒ_ƒbƒVƒ…ŠÔØ‚ê.
-		if (dashTimer <= 0)
-		{
-			isDashing = false; //ƒ_ƒbƒVƒ…I—¹.
-		}
 	}
-	//ƒ_ƒbƒVƒ…‚µ‚Ä‚È‚¢‚È‚ç.
+	//ãƒ€ãƒƒã‚·ãƒ¥ã—ã¦ãªã„ãªã‚‰.
 	else
 	{
-		if (dashCooldown <= 0)
+		if (tmDashCooldown <= 0)
 		{
 			bool dashkey = (inputMng->IsPushActionTime(_T("PlayerDash")) == 1);
-			//ƒ_ƒbƒVƒ…ŠJn.
+			//ãƒ€ãƒƒã‚·ãƒ¥é–‹å§‹.
 			if (dashkey)
 			{
-				//ƒ_ƒbƒVƒ…‰¹Ä¶.
+				//ãƒ€ãƒƒã‚·ãƒ¥éŸ³å†ç”Ÿ.
 				if (auto i = soundMng->Get(_T("PlayerDash"))) {
-					i->Play(false, 50); //Ä¶.
+					i->Play(false, 50); //å†ç”Ÿ.
 				}
-				dashTimer    = Const::PLAYER_DASH_DURATION;
-				dashCooldown = Const::PLAYER_DASH_COOLDOWN;
-				isDashing    = true;
 
-				//ƒ_ƒbƒVƒ…”½ËŠJn.
+				//ã‚¿ã‚¤ãƒãƒ¼è¨­å®š.
+				tmDash         = Const::PLAYER_DASH_DURATION;
+				tmDashReflect  = Const::PLAYER_DASH_REF_DURATION;
+				tmDashCooldown = Const::PLAYER_DASH_COOLDOWN;
+
+				isDash = true;
+
+				//ãƒ€ãƒƒã‚·ãƒ¥åå°„é–‹å§‹.
 				if (mode == PlayerMode::Normal)
 				{
 					mode = PlayerMode::DashReflect;
 				}
 
-				//ƒ`ƒ…[ƒgƒŠƒAƒ‹‚È‚ç.
+				//ãƒãƒ¥ãƒ¼ãƒˆãƒªã‚¢ãƒ«ãªã‚‰.
 				if (gameData->stage == StageType::Tutorial) {
 					tutorialMode->SetPlayerDash(true);
 				}
@@ -189,59 +193,59 @@ void Player::UpdateDash()
 	}
 }
 
-//c‘œXV.
+//æ®‹åƒæ›´æ–°.
 void Player::UpdateAfter()
 {
 	afterCntr -= gameData->speedRate;
 
-	//c‘œ‚ğc‚·ƒ^ƒCƒ~ƒ“ƒO‚É‚È‚Á‚½‚ç(Šî–{‚Í–ˆƒtƒŒ[ƒ€)
+	//æ®‹åƒã‚’æ®‹ã™ã‚¿ã‚¤ãƒŸãƒ³ã‚°ã«ãªã£ãŸã‚‰(åŸºæœ¬ã¯æ¯ãƒ•ãƒ¬ãƒ¼ãƒ )
 	if (afterCntr <= 0) {
 		afterCntr = 1;
 
-		//c‘œƒf[ƒ^‚ğŒã‚ë‚É‚¸‚ç‚·.
+		//æ®‹åƒãƒ‡ãƒ¼ã‚¿ã‚’å¾Œã‚ã«ãšã‚‰ã™.
 		for (int i = Const::PLAYER_AFT_IMG_NUM - 1; i > 0; i--)
 		{
 			after[i] = after[i - 1];
 		}
 
-		//ˆê’U–³Œø‚É‚·‚é.
+		//ä¸€æ—¦ç„¡åŠ¹ã«ã™ã‚‹.
 		after[0].isActive = false;
 
-		//‚ ‚é’ö“xˆÚ“®‚µ‚½‚ç.
+		//ã‚ã‚‹ç¨‹åº¦ç§»å‹•ã—ãŸã‚‰.
 		if (fabs(hit.pos.x - after[1].pos.x) >= 1.0 ||
 			fabs(hit.pos.y - after[1].pos.y) >= 1.0
 		){
-			//1ƒtƒŒ[ƒ€–Ú‚Ìî•ñ“o˜^.
-			after[0].pos = hit.pos;								  //ƒvƒŒƒCƒ„[À•W.
-			after[0].ang = (after[1].pos - after[0].pos).Angle(); //Œã‚ëŒü‚«.
-			after[0].isDash = isDashing;						  //ƒ_ƒbƒVƒ…’†‚È‚çƒ_ƒbƒVƒ…ƒGƒtƒFƒNƒg‚É.
-			after[0].isActive = true;							  //c‘œ‚ğo‚·.
+			//1ãƒ•ãƒ¬ãƒ¼ãƒ ç›®ã®æƒ…å ±ç™»éŒ².
+			after[0].pos = hit.pos;								  //ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼åº§æ¨™.
+			after[0].ang = (after[1].pos - after[0].pos).Angle(); //å¾Œã‚å‘ã.
+			after[0].isDash = isDash;						      //ãƒ€ãƒƒã‚·ãƒ¥ä¸­ãªã‚‰ãƒ€ãƒƒã‚·ãƒ¥ã‚¨ãƒ•ã‚§ã‚¯ãƒˆã«.
+			after[0].isActive = true;							  //æ®‹åƒã‚’å‡ºã™.
 		}
 	}
 }
 
-//c‘œ•`‰æ.
+//æ®‹åƒæç”».
 void Player::DrawAfter()
 {
-	//c‘œˆ—.
+	//æ®‹åƒå‡¦ç†.
 	for (int i = 0; i < Const::PLAYER_AFT_IMG_NUM; i++)
 	{
 		if (!after[i].isActive) { continue; }
 
 		if (hit.pos.x != after[i].pos.x || hit.pos.y != after[i].pos.y) {
 
-			//ƒAƒjƒ[ƒVƒ‡ƒ“’l.
+			//ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³å€¤.
 			const double anim = _dbl(i) / Const::PLAYER_AFT_IMG_NUM;
 
-			//•`‰æ.
+			//æç”».
 			DrawMode::Exe(
 				DrawModeID::None, DrawBlendModeID::Alpha, _int(255 * (1 - anim)),
 				[&]() {
-					//ƒ_ƒbƒVƒ…ƒGƒtƒFƒNƒg.
+					//ãƒ€ãƒƒã‚·ãƒ¥ã‚¨ãƒ•ã‚§ã‚¯ãƒˆ.
 					if (after[i].isDash) {
 						DrawAfterDash(i, anim);
 					}
-					//’ÊíƒGƒtƒFƒNƒg.
+					//é€šå¸¸ã‚¨ãƒ•ã‚§ã‚¯ãƒˆ.
 					else {
 						DrawAfterNor(i);
 					}
@@ -251,44 +255,44 @@ void Player::DrawAfter()
 	}
 }
 
-//c‘œ•`‰æ(’Êí)
+//æ®‹åƒæç”»(é€šå¸¸æ™‚)
 void Player::DrawAfterNor(int idx) {
 
 	MY_COLOR color;
 
-	//”½ËƒJƒ‰[.
+	//åå°„ã‚«ãƒ©ãƒ¼.
 	if (mode == PlayerMode::ItemReflect ||
 		mode == PlayerMode::ItemReflectSuper
 	){
 		color = Const::COLOR_PLY_AFT_REF;
 	}
-	//’ÊíƒJƒ‰[.
+	//é€šå¸¸ã‚«ãƒ©ãƒ¼.
 	else
 	{
 		color = Const::COLOR_PLY_AFT_NOR;
 	}
-	//‰~•`‰æ.
+	//å††æç”».
 	Circle cir = { after[idx].pos, Const::PLAYER_SIZE, color, 1.0f };
 	cir.Draw(Anchor::Mid, false, true);
 }
 
-//c‘œ•`‰æ(ƒ_ƒbƒVƒ…)
+//æ®‹åƒæç”»(ãƒ€ãƒƒã‚·ãƒ¥æ™‚)
 void Player::DrawAfterDash(int idx, double anim) {
 
-	//OŠpŒ`ƒf[ƒ^.
+	//ä¸‰è§’å½¢ãƒ‡ãƒ¼ã‚¿.
 	const DBL_XY pos1 = after[idx].pos + ANGLE(after[idx].ang     ).Vector() * (30 * (1 - anim));
 	const DBL_XY pos2 = after[idx].pos + ANGLE(after[idx].ang + 90).Vector() * (20 * (1 - anim));
 	const DBL_XY pos3 = after[idx].pos + ANGLE(after[idx].ang - 90).Vector() * (20 * (1 - anim));
 
 	GradLine line;
 	
-	//ƒ‚[ƒh•Ê.
+	//ãƒ¢ãƒ¼ãƒ‰åˆ¥.
 	switch (mode)
 	{
 		case PlayerMode::ItemReflect:
 		case PlayerMode::ItemReflectSuper:
 		{
-			//OŠpŒ`‚ÌƒOƒ‰ƒf[ƒVƒ‡ƒ“ü‚ğì¬.
+			//ä¸‰è§’å½¢ã®ã‚°ãƒ©ãƒ‡ãƒ¼ã‚·ãƒ§ãƒ³ç·šã‚’ä½œæˆ.
 			line.AddPoint(pos2, { 255,   0, 255, _int_r(255 * (1 - anim)) });
 			line.AddPoint(pos1, { 100,   0, 100, _int_r(255 * (1 - anim)) });
 			line.AddPoint(pos3, { 255,   0, 255, _int_r(255 * (1 - anim)) });
@@ -298,19 +302,18 @@ void Player::DrawAfterDash(int idx, double anim) {
 		case PlayerMode::Normal:
 		case PlayerMode::DashReflect:
 		{
-			//ƒ_ƒbƒVƒ…”½Ë‚µ‚Ä‚½‚çF•t‚«.
-			if (isDashRefEffect) {
-
-				//F‚Ì•Ï‰».
+			//ãƒ€ãƒƒã‚·ãƒ¥åå°„ã—ã¦ãŸã‚‰è‰²ä»˜ã.
+			if (isDashReflect) {
+				//è‰²ã®å¤‰åŒ–.
 				MY_COLOR color = Const::ColorPlyAftRefDash(anim);
-				//OŠpŒ`‚ÌƒOƒ‰ƒf[ƒVƒ‡ƒ“ü‚ğì¬.
+				//ä¸‰è§’å½¢ã®ã‚°ãƒ©ãƒ‡ãƒ¼ã‚·ãƒ§ãƒ³ç·šã‚’ä½œæˆ.
 				line.AddPoint(pos2, color);
 				line.AddPoint(pos1, color);
 				line.AddPoint(pos3, color);
 			}
-			//‚µ‚Ä‚È‚¯‚ê‚Î’ÊíƒJƒ‰[.
+			//ã—ã¦ãªã‘ã‚Œã°é€šå¸¸ã‚«ãƒ©ãƒ¼.
 			else {
-				//OŠpŒ`‚ÌƒOƒ‰ƒf[ƒVƒ‡ƒ“ü‚ğì¬.
+				//ä¸‰è§’å½¢ã®ã‚°ãƒ©ãƒ‡ãƒ¼ã‚·ãƒ§ãƒ³ç·šã‚’ä½œæˆ.
 				line.AddPoint(pos2, { 255, 255, 255, _int_r(255 * (1 - anim)) });
 				line.AddPoint(pos1, { 100, 100, 100, _int_r(255 * (1 - anim)) });
 				line.AddPoint(pos3, { 255, 255, 255, _int_r(255 * (1 - anim)) });
@@ -319,59 +322,69 @@ void Player::DrawAfterDash(int idx, double anim) {
 		break;
 	}
 
-	//ƒ_ƒbƒVƒ…ƒGƒtƒFƒNƒg•`‰æ.
+	//ãƒ€ãƒƒã‚·ãƒ¥ã‚¨ãƒ•ã‚§ã‚¯ãƒˆæç”».
 	line.Draw();
 }
 
-//–{‘Ì•`‰æ.
+//æœ¬ä½“æç”».
 void Player::DrawPlayer() {
 
-	//“§–¾“xŒvZ.
-	const double alpha  = Calc::AnimEase(EaseType::OutQuad, dashTimer / Const::PLAYER_DASH_DURATION);
+	//é€æ˜åº¦è¨ˆç®—.
+	const double alpha  = Calc::AnimEase(EaseType::OutQuad, tmDash / Const::PLAYER_DASH_DURATION);
 	const double alpha2 = Calc::AnimWave(WaveType::CosLoop, gameMng->GetGameScene()->GetReflectModeTime() * 2);
 
-	//g—p‚·‚é‰æ‘œ–¼.
+	//ä½¿ç”¨ã™ã‚‹ç”»åƒå.
 	Graph* grDash   = nullptr;
 	Graph* grPlayer = nullptr;
 
+	//åå°„ä¸­ãªã‚‰.
 	if (mode == PlayerMode::ItemReflect ||
 		mode == PlayerMode::ItemReflectSuper
 	){
-		//ƒ_ƒbƒVƒ…‰‰o.
-		if (isDashing) {
+		//ãƒ€ãƒƒã‚·ãƒ¥ä¸­ãªã‚‰.
+		if (isDash) {
 			grDash = grPlayerRefLight;
 		}
-		//ƒvƒŒƒCƒ„[–{‘Ì.
 		grPlayer = grPlayerRef;
 	}
+	//é€šå¸¸æ™‚ãªã‚‰.
 	else 
 	{
-		//ƒ_ƒbƒVƒ…‰‰o.
-		if (isDashing) {
+		//ãƒ€ãƒƒã‚·ãƒ¥ä¸­ãªã‚‰.
+		if (isDash) {
 			grDash = grPlayerNorLight;
 		}
-		//ƒvƒŒƒCƒ„[–{‘Ì.
 		grPlayer = grPlayerNor;
 	}
 
-	//ƒ_ƒbƒVƒ….
-	if (isDashing) {
-		//”­Œõ.
-		DrawMode::Exe(
-			DrawModeID::None, DrawBlendModeID::Alpha, _int(255 * alpha),
-			[&]() {
-				grDash->DrawExtend(
-					hit.pos, { Const::PLAYER_LIGHT_DRAW_SIZE, Const::PLAYER_LIGHT_DRAW_SIZE }, Anchor::Mid, true, true
-				);
-			}
-		);
+	//åå°„æˆåŠŸæ¼”å‡ºã®å¼·ã•(1â†’0)
+	const double refRate = (grPlayer == grPlayerNor && tmRefEffect > 0) ? tmRefEffect / Const::PLAYER_REF_IMG_DURATION : 0.0;
+
+	//ãƒ€ãƒƒã‚·ãƒ¥æ™‚.
+	if (isDash) {
+		//ç™ºå…‰ç”»åƒã®æç”».
+		const auto drawLight = [&](Graph* grLight, double rate) {
+			DrawMode::Exe(
+				DrawModeID::None, DrawBlendModeID::Alpha, _int(255 * alpha * rate),
+				[&]() {
+					grLight->DrawExtend(
+						hit.pos, { Const::PLAYER_LIGHT_DRAW_SIZE, Const::PLAYER_LIGHT_DRAW_SIZE }, Anchor::Mid, true, true
+					);
+				}
+			);
+		};
+		//ç™ºå…‰(åå°„æˆåŠŸæ™‚ã¯glassã¸åˆ‡ã‚Šæ›¿ãˆã¦, å¾ã€…ã«æˆ»ã™)
+		drawLight(grDash, 1.0 - refRate);
+		if (refRate > 0) { 
+			drawLight(grPlayerGlassLight, refRate); 
+		}
 	}
 
-	//”½Ëƒ‚[ƒh.
+	//åå°„ãƒ¢ãƒ¼ãƒ‰æ™‚.
 	if (mode == PlayerMode::ItemReflect      ||
 		mode == PlayerMode::ItemReflectSuper
 	){
-		//”½ËƒoƒŠƒA.
+		//åå°„ãƒãƒªã‚¢.
 		DrawMode::Exe(
 			DrawModeID::None, DrawBlendModeID::Alpha, _int(80 + 128 * alpha2),
 			[&]() {
@@ -382,119 +395,137 @@ void Player::DrawPlayer() {
 		);
 	}
 
-	//ƒvƒŒƒCƒ„[–{‘Ì.
-	grPlayer->DrawRota(
-		hit.pos, Const::PLAYER_DRAW_SIZE, imgRot, { 0, 0 }, true, true
-	);
+	//ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼æœ¬ä½“.
+	{
+		grPlayer->DrawRota(
+			hit.pos, Const::PLAYER_DRAW_SIZE, imgRot, { 0, 0 }, true, true
+		);
 
-	//ƒ`ƒ…[ƒgƒŠƒAƒ‹—p.
+		//ãƒ€ãƒƒã‚·ãƒ¥åå°„æ¼”å‡º.
+		if (refRate > 0) {
+			DrawMode::Exe(
+				DrawModeID::None, DrawBlendModeID::Alpha, _int(255 * refRate),
+				[&]() {
+					grPlayerGlass->DrawRota(
+						hit.pos, Const::PLAYER_DRAW_SIZE, imgRot, { 0, 0 }, true, true
+					);
+				}
+			);
+		}
+	}
+
+	//ãƒãƒ¥ãƒ¼ãƒˆãƒªã‚¢ãƒ«ç”¨.
 	if (gameData->stage == StageType::Tutorial) {
-		DrawStr str(_T("ƒvƒŒƒCƒ„["), hit.pos.ToInt() + INT_XY(0, -40), 0xFFFFFF);
+		DrawStr str(_T("ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼"), hit.pos.ToInt() + INT_XY(0, -40), 0xFFFFFF);
 		str.Draw(Anchor::Mid, gameData->fonts.at("jp-size1").GetFont());
 	}
 }
 
-//ˆÚ“®ˆ—(Î‚ß‘Î‰)
+//ç§»å‹•å‡¦ç†(æ–œã‚å¯¾å¿œ)
 void Player::UpdateMove()
 {
 	float speed = Const::PLAYER_MOVE_SPEED;
 
-	//–Ú•W‘¬“x.
+	//ç›®æ¨™é€Ÿåº¦.
 	DBL_XY targetVel{};
-	//“ü—Í‘€ì.
+	//å…¥åŠ›æ“ä½œ.
 	DBL_XY input = inputMng->GetKey4Dir() + inputMng->GetPadStick();
-	//“ü—Í‚Ì’·‚³‚Í1.0‚Ü‚Å.
+	//å…¥åŠ›ã®é•·ã•ã¯1.0ã¾ã§.
 	if (input.Dist() > 1.0) { input = input.Normalize(); }
-	//“ü—Í‚ª‚ ‚ê‚ÎXV(ƒ_ƒbƒVƒ…—p‚Í’·‚³1‚É‘µ‚¦‚é)
+	//å…¥åŠ›ãŒã‚ã‚Œã°æ›´æ–°(ãƒ€ãƒƒã‚·ãƒ¥ç”¨ã¯é•·ã•1ã«æƒãˆã‚‹)
 	if (input.x != 0 || input.y != 0) { lastInputVec = input.Normalize(); }
 
-	//ƒ_ƒbƒVƒ…’†‚È‚ç.
-	if (isDashing) {
-		//’iXŒ¸‘¬.
-		const double rate = Calc::AnimEase(EaseType::OutQuad, dashTimer / Const::PLAYER_DASH_DURATION);
-		//‘¬“x•Ï‰».
+	//ãƒ€ãƒƒã‚·ãƒ¥ä¸­ãªã‚‰.
+	if (isDash) {
+		//æ®µã€…æ¸›é€Ÿ.
+		const double rate = Calc::AnimEase(EaseType::OutQuad, tmDash / Const::PLAYER_DASH_DURATION);
+		//é€Ÿåº¦å¤‰åŒ–.
 		speed *= _flt(1.0 + Const::PLAYER_DASH_SPEED * rate);
-		//–Ú•W‘¬“x•ÏX.
+		//ç›®æ¨™é€Ÿåº¦å¤‰æ›´.
 		targetVel = lastInputVec * speed;
 	}
 	else {
-		//–Ú•W‘¬“x•ÏX.
+		//ç›®æ¨™é€Ÿåº¦å¤‰æ›´.
 		targetVel = input * speed;
 	}
 
-	//Lerp‘¬“x.
+	//Lerpé€Ÿåº¦.
 	const double moveLerp = Const::PLAYER_MOVE_LERP_SPEED;
-	//Lerp‚Å–Ú•W‘¬“x‚É‹ß‚Ã‚¯‚é.
+	//Lerpã§ç›®æ¨™é€Ÿåº¦ã«è¿‘ã¥ã‘ã‚‹.
 	velocity.x += (targetVel.x - velocity.x) * moveLerp;
 	velocity.y += (targetVel.y - velocity.y) * moveLerp;
-	//Œë·‚Í–³‹.
+	//èª¤å·®ã¯ç„¡è¦–.
 	if (fabs(velocity.x) < 0.01f) { velocity.x = 0; }
 	if (fabs(velocity.y) < 0.01f) { velocity.y = 0; }
 
-	//ˆÚ“®.
+	//ç§»å‹•.
 	hit.pos += velocity * gameData->speedRate;
-	//ˆÚ“®ŒÀŠE.
+	//ç§»å‹•é™ç•Œ.
 	Calc::FixPosInArea(&hit.pos, { Const::PLAYER_SIZE * 2,Const::PLAYER_SIZE * 2 }, { 0, 0, Const::WINDOW_WID - 1, Const::WINDOW_HEI - 1 });
 }
 
-//€–Sˆ—.
+//æ­»äº¡å‡¦ç†.
 void Player::Death() {
 
-	//ƒfƒoƒbƒOƒ‚[ƒh’†‚Í–³“G.
+	//ãƒ‡ãƒãƒƒã‚°ãƒ¢ãƒ¼ãƒ‰ä¸­ã¯ç„¡æ•µ.
 	if (isDebug) { return; }
-	//€–SÏ‚È‚ç’†’f.
+	//æ­»äº¡æ¸ˆãªã‚‰ä¸­æ–­.
 	if (!active) { return; }
-	//–³“G‚È‚ç’†’f.
+	//ç„¡æ•µãªã‚‰ä¸­æ–­.
 	if (isNoDeath) { return; }
 
-	//ƒTƒEƒ“ƒh.
+	//ã‚µã‚¦ãƒ³ãƒ‰.
 	if (auto i = soundMng->Get(_T("PlayerDeath"))) {
-		i->Play(false, 70); //Ä¶.
+		i->Play(false, 70); //å†ç”Ÿ.
 	}
-	//ƒGƒtƒFƒNƒg.
+	//ã‚¨ãƒ•ã‚§ã‚¯ãƒˆ.
 	effectMng->SpawnEffect({
 		.type = EffectType::PlayerDeath,
 		.pos = hit.pos
 	});
 
-	gameMng->GameOver(); //ƒQ[ƒ€I—¹.
+	gameMng->GameOver(); //ã‚²ãƒ¼ãƒ çµ‚äº†.
 
-	isDashing = false;
-	dashTimer = 0;
-	dashCooldown = 0;
+	isDash = false;
+	tmDash = 0;
+	tmDashCooldown = 0;
+	tmRefEffect = 0;
 	active = false;
 }
 
-//ƒvƒŒƒCƒ„[•œŠˆ.
+//ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼å¾©æ´».
 void Player::Revival()
 {
-	//ˆÊ’uE‘¬“xƒŠƒZƒbƒg.
+	//ä½ç½®ãƒ»é€Ÿåº¦ãƒªã‚»ãƒƒãƒˆ.
 	hit.pos = App::GetWindowRect().GetMid().ToDbl();
 	velocity = { 0, 0 };
 	active = true;
 
-	//c‘œ”z—ñ‚ÌƒŠƒZƒbƒg.
+	//æ®‹åƒé…åˆ—ã®ãƒªã‚»ãƒƒãƒˆ.
 	for (int i = 0; i < _countof(after); i++) {
 		after[i].pos = hit.pos;
 		after[i].isActive = false;
 	}
 }
 
-//”½ËƒXƒp[ƒN¶¬.
+//åå°„ã‚¹ãƒ‘ãƒ¼ã‚¯ç”Ÿæˆ.
 void Player::SpawnEffectSpark()
 {
-	//‰½ŒÂo‚·‚©.
+	//ä½•å€‹å‡ºã™ã‹.
 	const int sparkNum = 4;
 	
 	const double baseAng = lastInputVec.Angle();
 
-	//‘SƒXƒp[ƒNƒ‹[ƒv.
+	//åå°„æˆåŠŸç”»åƒã®è¡¨ç¤ºé–‹å§‹.
+	tmRefEffect = Const::PLAYER_REF_IMG_DURATION;
+
+	//å…¨ã‚¹ãƒ‘ãƒ¼ã‚¯ãƒ«ãƒ¼ãƒ—.
 	for (int i = 0; i < sparkNum; i++)
 	{
-		const ANGLE  ang   = ANGLE(baseAng + Calc::RandNum(-30, 30));	//Šp“x’Š‘I.
-		const double speed = Calc::RandNum(4.0, 15.0);					//‘¬“x’Š‘I.
+		const ANGLE  ang   = ANGLE(baseAng + Calc::RandNum(-30, 30));	//è§’åº¦æŠ½é¸.
+		const double speed = Calc::RandNum(4.0, 15.0);					//é€Ÿåº¦æŠ½é¸.
 
-		//ƒGƒtƒFƒNƒg.
+		//ã‚¨ãƒ•ã‚§ã‚¯ãƒˆ.
 		effectMng->SpawnEffect({
 			.type	= EffectType::PlayerDashReflect,
 			.pos	= hit.pos,
@@ -504,7 +535,7 @@ void Player::SpawnEffectSpark()
 		});
 	}
 
-	//ƒTƒEƒ“ƒh.
+	//ã‚µã‚¦ãƒ³ãƒ‰.
 	if (auto i = soundMng->Get(_T("PlayerParry"))) {
 		i->Play(false, 75);
 	}

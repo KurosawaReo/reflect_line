@@ -1,93 +1,96 @@
-/*
+ï»¿/*
    - Player.h -
-   ƒvƒŒƒCƒ„[ŠÇ—.
+   ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ç®¡ç†.
 */
 #pragma once
 #include "EffectManager.h"
 #include "Consts/Const_Main.h"
 
-//ƒGƒtƒFƒNƒgƒf[ƒ^.
+//ã‚¨ãƒ•ã‚§ã‚¯ãƒˆãƒ‡ãƒ¼ã‚¿.
 struct AfterEffect
 {
 	DBL_XY pos;
 	double ang;
-	bool   isDash;   //ƒ_ƒbƒVƒ…ƒGƒtƒFƒNƒg‚É‚·‚é‚©.
+	bool   isDash;   //ãƒ€ãƒƒã‚·ãƒ¥ã‚¨ãƒ•ã‚§ã‚¯ãƒˆã«ã™ã‚‹ã‹.
 	bool   isActive;
 };
 
-//ƒvƒŒƒCƒ„[ƒ‚[ƒh.
+//ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ãƒ¢ãƒ¼ãƒ‰.
 enum class PlayerMode
 {
-	Normal,           //’Êíƒ‚[ƒh.
-	ItemReflect,      //ƒAƒCƒeƒ€”½Ëƒ‚[ƒh.
-	ItemReflectSuper, //ƒAƒCƒeƒ€”½Ëƒ‚[ƒh‹­‰»”Å.
-	DashReflect,      //”½Ëƒ_ƒbƒVƒ….
-	DashReflectSpark, //ƒ_ƒbƒVƒ…ƒGƒtƒFƒNƒg.
+	Normal,           //é€šå¸¸ãƒ¢ãƒ¼ãƒ‰.
+	ItemReflect,      //ã‚¢ã‚¤ãƒ†ãƒ åå°„ãƒ¢ãƒ¼ãƒ‰.
+	ItemReflectSuper, //ã‚¢ã‚¤ãƒ†ãƒ åå°„ãƒ¢ãƒ¼ãƒ‰å¼·åŒ–ç‰ˆ.
+	DashReflect,      //åå°„ãƒ€ãƒƒã‚·ãƒ¥.
+	DashReflectSpark, //ãƒ€ãƒƒã‚·ãƒ¥ã‚¨ãƒ•ã‚§ã‚¯ãƒˆ.
 };
 
-//ƒvƒŒƒCƒ„[.
+//ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼.
 class Player final : public ManagerBase
 {
-//¥ ===== •Ï” ===== ¥.
+//â–¼ ===== å¤‰æ•° ===== â–¼.
 private:
-	PlayerMode		mode{};					//ƒ‚[ƒh.
+	PlayerMode		mode{};					//ãƒ¢ãƒ¼ãƒ‰.
 	
-	Circle			hit{};					//ƒvƒŒƒCƒ„[‚Ì“–‚½‚è”»’è‰~.
-	DBL_XY			velocity{};				//ˆÚ“®‘¬“x.
-	DBL_XY			lastInputVec{};			//ÅŒã‚Ì“ü—Í•ûŒü.
-	bool			active{};				//—LŒø‚©.
+	Circle			hit{};					//ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ã®å½“ãŸã‚Šåˆ¤å®šå††.
+	DBL_XY			velocity{};				//ç§»å‹•é€Ÿåº¦.
+	DBL_XY			lastInputVec{};			//æœ€å¾Œã®å…¥åŠ›æ–¹å‘.
+	bool			active{};				//æœ‰åŠ¹ã‹.
 
-	double			imgRot{};				//ƒvƒŒƒCƒ„[‚Ì‰æ‘œŠp“x.
+	double			imgRot{};				//ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ã®ç”»åƒè§’åº¦.
 
-	float			dashEndEffectTimer{};	//ƒGƒtƒFƒNƒgc‚èŠÔ.
+	float			dashEndEffectTimer{};	//ã‚¨ãƒ•ã‚§ã‚¯ãƒˆæ®‹ã‚Šæ™‚é–“.
 
-	bool			isDashing{};			//ƒ_ƒbƒVƒ…’†‚©‚Ç‚¤‚©.
-	bool			isDashRefEffect{};		//ƒ_ƒbƒVƒ…”½ËƒGƒtƒFƒNƒg‚ğo‚·‚©.
-	bool			isDashEndEffect{};		//ƒGƒtƒFƒNƒg”­“®ƒtƒ‰ƒO.
-	bool            isNoDeath{};            //–³“G‚©‚Ç‚¤‚©(ƒ`ƒ…[ƒgƒŠƒAƒ‹—p)
-	bool			isDebug{};				//ƒfƒoƒbƒO—p.
+	bool			isDash{};				//ãƒ€ãƒƒã‚·ãƒ¥ä¸­ã‹ã©ã†ã‹.
+	bool			isDashReflect{};		//ãƒ€ãƒƒã‚·ãƒ¥åå°„ã‚¨ãƒ•ã‚§ã‚¯ãƒˆã‚’å‡ºã™ã‹.
+	bool            isNoDeath{};            //ç„¡æ•µã‹ã©ã†ã‹(ãƒãƒ¥ãƒ¼ãƒˆãƒªã‚¢ãƒ«ç”¨)
+	bool			isDebug{};				//ãƒ‡ãƒãƒƒã‚°ç”¨.
 
-	//c‘œ.
-	float			afterCntr{};	 						//c‘œ—pŠÔƒJƒEƒ“ƒ^[.
-	AfterEffect		after[Const::PLAYER_AFT_IMG_NUM]{};	//c‘œˆÊ’u‚Ì—š—ğ.
+	//æ®‹åƒ.
+	float			afterCntr{};	 					//æ®‹åƒç”¨æ™‚é–“ã‚«ã‚¦ãƒ³ã‚¿ãƒ¼.
+	AfterEffect		after[Const::PLAYER_AFT_IMG_NUM]{};	//æ®‹åƒä½ç½®ã®å±¥æ­´.
 
-	//ƒ_ƒbƒVƒ….
-	float			dashTimer{};			//ƒ_ƒbƒVƒ…‚Ìc‚èŠÔ.
-	float			dashCooldown{};			//ƒ_ƒbƒVƒ…‚ÌƒN[ƒ‹ƒ_ƒEƒ“.
+	//ãƒ€ãƒƒã‚·ãƒ¥.
+	float			tmDash{};			//ãƒ€ãƒƒã‚·ãƒ¥ã®æ®‹ã‚Šæ™‚é–“.
+	float			tmDashReflect{};	//ãƒ€ãƒƒã‚·ãƒ¥åå°„ã®æ®‹ã‚Šæ™‚é–“.
+	float			tmDashCooldown{};	//ãƒ€ãƒƒã‚·ãƒ¥ã®ã‚¯ãƒ¼ãƒ«ãƒ€ã‚¦ãƒ³.
+	float			tmRefEffect{};		//ãƒ€ãƒƒã‚·ãƒ¥åå°„æ¼”å‡ºã®æ®‹ã‚Šæ™‚é–“(åå°„ã™ã‚‹åº¦ã«ãƒªã‚»ãƒƒãƒˆ)
 
-	//‰æ‘œ.
-	Graph* grPlayerRefBarrier{};
-	Graph* grPlayerRefLight{};
-	Graph* grPlayerRef{};
-	Graph* grPlayerNorLight{};
+	//ç”»åƒ.
 	Graph* grPlayerNor{};
+	Graph* grPlayerRef{};
+	Graph* grPlayerGlass{};
+	Graph* grPlayerNorLight{};
+	Graph* grPlayerRefLight{};
+	Graph* grPlayerGlassLight{};
+	Graph* grPlayerRefBarrier{};
 
-//¥ ===== ŠÖ” ===== ¥.
+//â–¼ ===== é–¢æ•° ===== â–¼.
 private:
-	//UpdateŒn.
-	void UpdateMove   ();	//ƒvƒŒƒCƒ„[ˆÚ“®.
-	void UpdateDash   ();	//ƒ_ƒbƒVƒ…XV.
-	void UpdateAfter  ();	//c‘œXV.
-	//DrawŒn.
-	void DrawAfter    ();					  //c‘œ•`‰æ.
-	void DrawAfterNor (int idx);			  //c‘œ•`‰æ(’Êí)
-	void DrawAfterDash(int idx, double anim); //c‘œ•`‰æ(ƒ_ƒbƒVƒ…)
-	void DrawPlayer   ();					  //–{‘Ì•`‰æ.
+	//Updateç³».
+	void UpdateMove   ();	//ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ç§»å‹•.
+	void UpdateDash   ();	//ãƒ€ãƒƒã‚·ãƒ¥æ›´æ–°.
+	void UpdateAfter  ();	//æ®‹åƒæ›´æ–°.
+	//Drawç³».
+	void DrawAfter    ();					  //æ®‹åƒæç”».
+	void DrawAfterNor (int idx);			  //æ®‹åƒæç”»(é€šå¸¸æ™‚)
+	void DrawAfterDash(int idx, double anim); //æ®‹åƒæç”»(ãƒ€ãƒƒã‚·ãƒ¥æ™‚)
+	void DrawPlayer   ();					  //æœ¬ä½“æç”».
 
 public:
-	//ƒRƒ“ƒXƒgƒ‰ƒNƒ^.
+	//ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿.
 	Player(){}
 
 	//set.
-	void       SetMode           (PlayerMode _mode) { mode            = _mode; }
-	void       SetIsNoDeath      (bool       _flag) { isNoDeath       = _flag; }
-	void       SetIsDashRefEffect(bool       _flag) { isDashRefEffect = _flag; }
+	void       SetMode           (PlayerMode _mode) { mode          = _mode; }
+	void       SetIsNoDeath      (bool       _flag) { isNoDeath     = _flag; }
+	void       SetIsDashRefEffect(bool       _flag) { isDashReflect = _flag; }
 	//get. 
-	DBL_XY     GetPos()       const { return hit.pos;   }
-	bool       GetActive()    const { return active;    }
-	PlayerMode GetMode()      const { return mode;      }
-	Circle     GetHit()       const { return hit;       }
-	bool       GetIsDashing() const { return isDashing; }
+	DBL_XY     GetPos()       const { return hit.pos; }
+	bool       GetActive()    const { return active;  }
+	PlayerMode GetMode()      const { return mode;    }
+	Circle     GetHit()       const { return hit;     }
+	bool       GetIsDashing() const { return isDash;  }
 	
 	bool IsMoved()       const;
 	bool IsDashReflect() const;
@@ -97,12 +100,12 @@ public:
 	void Update() override;
 	void Draw  () override;
 
-	void Death();	//ƒvƒŒƒCƒ„[€–S.
-	void Revival();	//ƒvƒŒƒCƒ„[•œŠˆ.
+	void Death();	//ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼æ­»äº¡.
+	void Revival();	//ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼å¾©æ´».
 
-	void SpawnEffectSpark(); //ƒ_ƒbƒVƒ…”½ËƒGƒtƒFƒNƒg¶¬.
+	void SpawnEffectSpark(); //ãƒ€ãƒƒã‚·ãƒ¥åå°„ã‚¨ãƒ•ã‚§ã‚¯ãƒˆç”Ÿæˆ.
 
-	//g—p‹Ö~.
+	//ä½¿ç”¨ç¦æ­¢.
 	Player(const Player&) = delete;
 	Player& operator=(const Player&) = delete;
 };

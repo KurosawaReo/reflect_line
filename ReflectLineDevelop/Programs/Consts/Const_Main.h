@@ -35,7 +35,7 @@
 //[設定]
 namespace Const {
 
-    inline constexpr auto GAME_VERSION = _T("ver.2026/12/10"); //「REFLECT LINE」のバージョン.
+    inline constexpr auto GAME_VERSION = _T("ver.2026/12/22"); //「REFLECT LINE」のバージョン.
 
     //[ファイル]
     inline constexpr auto FILE_DATA_SCORE   = _T("Datas/highscore.data"); //ハイスコア記録.
@@ -96,14 +96,16 @@ namespace Const {
     inline constexpr double PLAYER_MOVE_LERP_SPEED = 0.2; //プレイヤーの慣性スピードの調整値.
 
     //[プレイヤー > ダッシュ]
-    inline constexpr double PLAYER_DASH_SPEED = 1.8; //ダッシュ速度.
-    inline constexpr int PLAYER_DASH_DURATION = 20;  //ダッシュ持続時間(フレーム).
-    inline constexpr int PLAYER_DASH_COOLDOWN = 30;  //ダッシュクールダウン(フレーム).
+    inline constexpr double PLAYER_DASH_SPEED     = 1.8; //ダッシュ速度.
+
+    inline constexpr float PLAYER_DASH_DURATION     = 20.0f;    //ダッシュ持続時間(フレーム).
+    inline constexpr float PLAYER_DASH_REF_DURATION = 10.0f;    //ダッシュ反射の持続時間(フレーム).
+    inline constexpr float PLAYER_DASH_COOLDOWN     = 30.0f;    //ダッシュクールダウン(フレーム).
+    inline constexpr float PLAYER_REF_IMG_DURATION  = 10.0f;    //ダッシュ反射演出の表示時間.
 
     inline constexpr int PLAYER_DASH_EFFECT_MAX      = 5;  //最大エフェクト数.
     inline constexpr int PLAYER_DASH_EFFECT_TIME     = 10; //エフェクト時間.
     inline constexpr int PLAYER_DASH_SPARK_ANIM_TIME = 20; //反射スパークの寿命(フレーム).
-    inline constexpr int PLAYER_DASH_REFLECT_TIME    = 10; //ダッシュ反射の継続時間(フレーム).
 
     //[アイテム]
     inline constexpr int ITEM_SPAWN_TIME   = 600; //アイテム出現時間.
@@ -195,14 +197,15 @@ namespace Const {
     inline constexpr float FIREWORKS_GRAVITY          = 0.3f; //重力加速度.
            
     //[カラー]
-    inline const UINT COLOR_MODE_NOR    = GetColor(50, 255, 255);  //通常モードのメインカラー.
-    inline const UINT COLOR_MODE_REF    = GetColor(255, 0, 255);   //反射モードのメインカラー.
-    inline const UINT COLOR_PLY_REFLECT = GetColor(255, 155, 255);
-    inline const UINT COLOR_PLY_DEBUG   = GetColor(255, 150, 150);
-    inline const UINT COLOR_PLY_AFT_NOR = GetColor(105, 105, 105); //プレイヤーの残像色(通常).
-    inline const UINT COLOR_PLY_AFT_REF = GetColor(255, 0, 255);   //プレイヤーの残像色(反射).
-    inline const UINT COLOR_ITEM        = GetColor(255, 155, 255);
-    inline const UINT COLOR_PRE_EFFECT  = GetColor(128, 128, 128); //予測演出.
+    inline const UINT COLOR_MODE_NOR         = GetColor( 50, 255, 255); //通常モードのメインカラー.
+    inline const UINT COLOR_MODE_REF         = GetColor(255,   0, 255); //反射モードのメインカラー.
+    inline const UINT COLOR_PLY_REFLECT      = GetColor(255, 155, 255); //反射.
+    inline const UINT COLOR_PLY_REFLECT_DASH = GetColor(255, 155, 255); //ダッシュ反射.
+    inline const UINT COLOR_PLY_DEBUG        = GetColor(255, 150, 150); //無敵モードの文字.
+    inline const UINT COLOR_PLY_AFT_NOR      = GetColor(105, 105, 105); //プレイヤーの残像(通常).
+    inline const UINT COLOR_PLY_AFT_REF      = GetColor(255,   0, 255); //プレイヤーの残像(反射).
+    inline const UINT COLOR_ITEM             = GetColor(255, 155, 255); //アイテム.
+    inline const UINT COLOR_PRE_EFFECT       = GetColor(128, 128, 128); //障害物の予測線.
 
     inline constexpr UINT COLOR_BEST_SCORE = 0x20F7DE;
     inline constexpr UINT COLOR_SCORE      = 0x00FFA0;
@@ -239,8 +242,9 @@ namespace Const {
     //プレイヤーの残像の色(ダッシュ反射時)
     inline MY_COLOR ColorPlyAftRefDash(double anim) {
 
-        const MY_COLOR from{ 80, 255,   0, 255 }; //開始色.
-        const MY_COLOR to  {  0,   0, 255,   0 }; //終了色.
+        //この2色を「ガラス色」と呼ぶことにする.
+        const MY_COLOR from{ 180, 151, 245, 255 }; //開始色.
+        const MY_COLOR to  { 134, 214, 245,   0 }; //終了色.
 
         return MY_COLOR::Lerp(from, to, anim);
     }

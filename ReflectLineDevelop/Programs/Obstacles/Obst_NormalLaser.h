@@ -16,6 +16,7 @@ enum class MoveDir
 
 	Count, //‘”.
 };
+
 struct MoveInfo
 {
 	MoveDir dir;    //‰æ–Ê‚Ì‚Ç‚Ì•Ó‚É‚¢‚é‚©.

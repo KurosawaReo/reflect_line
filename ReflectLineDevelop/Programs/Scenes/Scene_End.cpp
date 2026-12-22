@@ -153,8 +153,7 @@ void EndScene::Draw() {
 			MY_STRING texts[] = {
 				_T("Time Bonus"),
 				Format::StrFormat(
-					_T("%d + %d (%.1f sec) = %d"), 
-					gameData->GetScoreNoTime(), _int(fixTime * 10), fixTime, gameData->GetScore()
+					_T("+%d (%.1f sec)"), _int(fixTime * 10), fixTime
 				),
 			};
 

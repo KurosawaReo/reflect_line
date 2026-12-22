@@ -19,8 +19,8 @@ static TutorialMode* tutorialMode;
 void UIManager::Init() {
 
 	//QÆæ“¾.
-	gameMng     = ManagerInsts::Get<GameManager>();
-	gameData    = ManagerInsts::Get<GameData>();
+	gameMng      = ManagerInsts::Get<GameManager>();
+	gameData     = ManagerInsts::Get<GameData>();
 	tutorialMode = ManagerInsts::Get<TutorialMode>();
 	//‰æ‘œæ“¾.
 	grUiBackLevel     = GraphMng::Get(_T("ui_back_level"));
